@@ -1,0 +1,197 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { PersonaCard as Card } from "@maldongmu/shared";
+import { apiGet } from "../lib/api";
+import HomeDatingPicks from "../components/HomeDatingPicks";
+import PersonaCard from "../components/PersonaCard";
+import DotDivider from "../components/DotDivider";
+import Avatar from "../components/Avatar";
+import { SkeletonCard } from "../components/ui";
+import TodayFriends from "../components/TodayFriends";
+import RevealList from "../components/RevealList";
+import LoginSheet from "../components/LoginSheet";
+import { useT } from "../components/LangProvider";
+import HomeBalanceGame from "../components/HomeBalanceGame";
+
+// 헤더 장식용 아바타 시드 (고정 — 같은 인물은 항상 같은 사진)
+const HERO_SEEDS = [
+  { uuid: "hero-haenyeo", sex: "여자", age: 68 },
+  { uuid: "hero-farmer", sex: "남자", age: 55 },
+  { uuid: "hero-poet", sex: "여자", age: 27 },
+  { uuid: "hero-welder", sex: "남자", age: 34 },
+  { uuid: "hero-gukak", sex: "여자", age: 45 },
+];
+
+// 컨셉 스트립 메시지 (방문할 때마다 번갈아 노출)
+const HERO_MESSAGES: [string, string][] = [
+  ["제주의 해녀부터 여든의 시인까지 — {b}이 기다리고 있어요", "평소엔 만나기 어려운 100만 명의 이웃"],
+  ["스무 살의 고민부터 일흔의 지혜까지 — {b}가 여기선 어렵지 않아요", "다른 세대와의 대화"],
+];
+
+// 히어로 CTA 위 "누굴 만날지 모르는" 미스터리 얼굴 (고정 시드)
+const MEET_FACES = [
+  { uuid: "meet-a", sex: "여자", age: 31 },
+  { uuid: "meet-b", sex: "남자", age: 58 },
+  { uuid: "meet-c", sex: "여자", age: 24 },
+];
+
+// 가상 연애 배너 장식 얼굴 (고정 시드)
+const DATING_FACES = [
+  { uuid: "dating-a", sex: "여자", age: 28 },
+  { uuid: "dating-b", sex: "남자", age: 33 },
+];
+
+// 고민 기반 추천 진입 칩
+const CONCERNS = ["일·직장", "연애·썸", "가족", "친구·관계", "돈·미래", "건강·체력", "공부·진로", "외로움·수다"];
+
+type Popular = Card & { chats: number };
+
+export default function HomeClient({ initialFeatured, initialPopular }: { initialFeatured: Card[] | null; initialPopular: Popular[] | null }) {
+  const { t } = useT();
+  const router = useRouter();
+  const [featured, setFeatured] = useState<Card[] | null>(initialFeatured);
+  const [popular, setPopular] = useState<Popular[]>(initialPopular ?? []);
+  const [randomLoading, setRandomLoading] = useState(false);
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [showLogin, setShowLogin] = useState(false);
+
+  useEffect(() => {
+    // 서버 렌더에서 못 받았을 때만 브라우저에서 다시 받는다
+    if (!initialFeatured) apiGet<Card[]>("/personas/featured").then(setFeatured).catch(() => setFeatured([]));
+    if (!initialPopular) apiGet<Popular[]>("/personas/popular").then(setPopular).catch(() => {});
+    // 방문마다 다른 컨셉 문구 (hydration mismatch 방지를 위해 mount 후 선택)
+    setHeroIdx(Math.floor(Math.random() * HERO_MESSAGES.length));
+  }, []);
+
+  const meetRandom = async () => {
+    setRandomLoading(true);
+    try {
+      const p = await apiGet<Card>("/personas/random");
+      router.push(`/persona/${p.uuid}`);
+    } finally {
+      setRandomLoading(false);
+    }
+  };
+
+  return (
+    <main className="page company-home">
+      <header className="company-home-reveal" data-testid="company-home-reveal" style={{ marginBottom: 28 }}>
+        <div className="company-home-heading">
+          <h1 className="dot-title" style={{ color: "var(--coral)", margin: 0, display: "flex", alignItems: "center", gap: 9 }}>
+            <svg width="26" height="26" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden style={{ flexShrink: 0 }}>
+              <path
+                d="M4 1h8v1H4zM2 2h12v1H2zM2 3h12v6H2zM2 9h12v1H2zM4 10h8v1H4zM4 11h2v1H4zM4 12h1v1H4z"
+                fill="var(--coral)"
+              />
+              <path d="M5 5h1v1H5zM8 5h1v1H8zM11 5h1v1h-1z" fill="var(--paper)" />
+            </svg>
+            말동무
+          </h1>
+          <div className="hero-avatars company-hero-avatars" data-testid="company-hero-avatars" aria-hidden>
+            {HERO_SEEDS.map((s) => (
+              <span key={s.uuid} data-testid="company-hero-avatar">
+                <Avatar uuid={s.uuid} sex={s.sex} age={s.age} size={26} radius={0} loading="eager" />
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="company-home-subheading">
+          <p style={{ margin: 0, fontSize: 16 }}>{t("오늘은 누구랑 얘기할까요?")}</p>
+          <Link href="/about" className="meta" style={{ fontWeight: 600, flexShrink: 0 }}>
+            {t("서비스 소개 →")}
+          </Link>
+        </div>
+        <div className="hero-strip">
+          <i aria-hidden />
+          <span>{t(HERO_MESSAGES[heroIdx][0], { b: "\u0000" }).split("\u0000").map((part, i) => i === 0 ? part : <b key={i}>{t(HERO_MESSAGES[heroIdx][1])}{part}</b>)}</span>
+        </div>
+      </header>
+
+      <HomeBalanceGame featured={featured} onLoginRequired={() => setShowLogin(true)} />
+
+      {/* 가상 연애 추천: 기존 홈 등장 모션과 LoginSheet를 유지한다. */}
+      <section className="dating-hero company-home-reveal company-home-delay-2" data-testid="company-home-reveal" aria-label={t("가상 연애")}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
+          <span className="granny-banner-faces" aria-hidden>
+            {DATING_FACES.map((f) => (
+              <span key={f.uuid}><Avatar uuid={f.uuid} sex={f.sex} age={f.age} size={34} radius={10} /></span>
+            ))}
+          </span>
+          <span className="granny-banner-text">
+            <b>{t("설레는 첫 만남, 지금 바로")}</b>
+            <span className="meta">{t("마음이 가는 분을 고르면 바로 첫 만남이 시작돼요.")}</span>
+          </span>
+        </div>
+        <HomeDatingPicks onLoginRequired={() => setShowLogin(true)} />
+      </section>
+
+
+      {/* 오늘의 인연: 보조 진입 (coral은 위 소개받기 버튼 하나) */}
+      <div className="hero-cta">
+        <div className="hero-cta-faces" aria-hidden>
+          {MEET_FACES.map((f) => (
+            <span key={f.uuid}><Avatar uuid={f.uuid} sex={f.sex} age={f.age} size={36} radius={11} /></span>
+          ))}
+          <span className="hero-q">?</span>
+        </div>
+        <button className="btn-ghost btn-hero" style={{ width: "100%" }} onClick={meetRandom} disabled={randomLoading}>
+          {randomLoading ? (
+            t("인연을 찾는 중...")
+          ) : (
+            <>
+              <svg width="17" height="17" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden>
+                <path d="M7 2h2v5H7zM7 9h2v5H7zM2 7h5v2H2zM9 7h5v2H9z" fill="var(--coral)" />
+              </svg>
+              {t("오늘의 인연 만나기")}
+            </>
+          )}
+        </button>
+        <p className="meta" style={{ textAlign: "center", margin: "10px 0 30px" }}>
+          {t("어떤 이웃을 만날지는 눌러봐야 알아요")}
+        </p>
+      </div>
+
+      <TodayFriends />
+      {showLogin && <LoginSheet onClose={() => setShowLogin(false)} />}
+
+      <h2 className="dot-title">{t("오늘의 이웃")}</h2>
+      <p className="meta" style={{ margin: "4px 0 14px" }}>{t("매일 새로운 이웃을 소개해드려요")}</p>
+      {featured === null ? (
+        <div className="card-grid">
+          {Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)}
+        </div>
+      ) : (
+        <RevealList className="card-grid">
+          {featured.slice(0, 5).map((p) => <PersonaCard key={p.uuid} p={p} />)}
+        </RevealList>
+      )}
+
+      <DotDivider />
+
+      <h2 className="dot-title">{t("요즘 이런 고민이 있다면")}</h2>
+      <p className="meta" style={{ margin: "4px 0 14px" }}>{t("골라주시면 어울리는 말동무를 찾아드려요")}</p>
+      <div className="chip-wrap" style={{ marginBottom: 32 }}>
+        {CONCERNS.map((c) => (
+          <Link key={c} className="chip" href={`/recommend?concern=${encodeURIComponent(c)}`}>
+            {t(c)}
+          </Link>
+        ))}
+      </div>
+
+      {popular.length > 0 && (
+        <>
+          <h2 className="dot-title">{t("요즘 인기")}</h2>
+          <p className="meta" style={{ margin: "2px 0 12px" }}>{t("이번 주에 대화가 많았던 이웃들이에요")}</p>
+          <RevealList className="card-grid">
+            {popular.slice(0, 3).map((p) => (
+              <PersonaCard key={p.uuid} p={p} />
+            ))}
+          </RevealList>
+        </>
+      )}
+    </main>
+  );
+}

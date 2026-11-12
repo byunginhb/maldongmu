@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
     title,
     description,
     alternates: { canonical: `${SITE_URL}/meet/${key}` },
-    openGraph: { title: `${title} | 말동무`, description, url: `${SITE_URL}/meet/${key}`, type: "website" },
+    openGraph: { title: `${title} | 말동무`, description, url: `${SITE_URL}/meet/${key}`, type: "website", images: [{ url: "/og.png", width: 2400, height: 1260 }] },
     twitter: { card: "summary_large_image", title: `${title} | 말동무`, description },
   };
 }
@@ -35,6 +35,14 @@ export default async function OccupationPage({ params }: { params: Promise<{ key
     description: g.blurb,
     url: `${SITE_URL}/meet/${key}`,
     isPartOf: { "@type": "WebSite", name: "말동무", url: SITE_URL },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "말동무", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "만나보고 싶던 사람들", item: `${SITE_URL}/meet` },
+        { "@type": "ListItem", position: 3, name: g.label, item: `${SITE_URL}/meet/${key}` },
+      ],
+    },
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: g.items.length,

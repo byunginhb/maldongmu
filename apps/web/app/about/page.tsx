@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "서비스 소개",
+  title: "서비스 소개 — AI 친구·가상 연애·셋이서 수다",
+  alternates: { canonical: "/about" },
   description:
-    "말동무의 100만 페르소나는 대한민국의 실제 인구통계·지리·성격 특성 분포를 기반으로 합성된 최초의 대규모 우리말 페르소나 데이터셋으로 만들어졌습니다.",
+    "말동무는 AI 친구와 일상 수다, 가상 연애, 셋이서 수다, 밸런스 게임을 즐기는 대화 서비스예요. 100만 페르소나는 대한민국의 실제 인구통계·지리·성격 특성 분포를 기반으로 합성된 최초의 대규모 우리말 페르소나 데이터셋으로 만들어졌습니다.",
 };
 
 const box: React.CSSProperties = {
@@ -14,6 +15,8 @@ const box: React.CSSProperties = {
   padding: "18px 20px",
   marginTop: 10,
 };
+
+const link: React.CSSProperties = { color: "var(--coral-deep)", fontWeight: 600 };
 
 export default function AboutPage() {
   return (
@@ -29,6 +32,23 @@ export default function AboutPage() {
             제주의 해녀부터 여든의 시인까지 — 현실에서는 스치기도 어려운 이웃들과
             나이·지역·직업의 벽 없이 이야기를 나눠보세요. 특히 평소엔 기회가 없는
             <b> 다른 세대와의 대화</b>를 쉽게 만들어드리는 것이 말동무의 목표예요.
+          </p>
+        </div>
+      </section>
+
+      <section style={{ marginTop: 28 }}>
+        <h2 className="dot-title">이런 걸 할 수 있어요</h2>
+        <div style={box}>
+          <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
+            <li><b>AI 친구와 일상 수다</b> — 심심할 때, 외로울 때 부담 없이 말을 걸어보세요. <Link href="/search" style={link}>이웃 찾기</Link>에서 지역·나이·직업으로 대화 상대를 고를 수 있어요.</li>
+            <li><b>가상 연애</b> — 성별과 나이대만 고르면 소개팅이 시작돼요. 말 한마디에 호감도가 움직이는 <Link href="/dating" style={link}>AI 연애 시뮬레이션</Link>이에요.</li>
+            <li><b>셋이서 수다</b> — 홈의 오늘의 친구 둘과 나까지, 셋이 함께 이야기해요.</li>
+            <li><b>밸런스 게임</b> — 홈에서 둘 중 하나를 고르면, 이웃이 자기 생각을 들려주며 첫 대화가 시작돼요.</li>
+            <li><b>욕쟁이 할매</b> — 지역마다 사투리가 다른 <Link href="/grannies" style={link}>우리 동네 할매</Link>와 한바탕 수다.</li>
+            <li><b>만나보고 싶던 사람들</b> — 판사, 소방관, 해녀처럼 <Link href="/meet" style={link}>평소엔 만나기 어려운 직업</Link>의 이웃.</li>
+          </ul>
+          <p className="meta" style={{ margin: "12px 0 0" }}>
+            안드로이드 앱도 있어요 → <a href="https://play.google.com/store/apps/details?id=app.maldongmu.twa" target="_blank" rel="noopener noreferrer" style={link}>Google Play에서 말동무 받기</a>
           </p>
         </div>
       </section>

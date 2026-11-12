@@ -37,6 +37,7 @@ export default function Footer() {
         <Link href="/about">{t("서비스 소개")}</Link>
         <Link href="/terms">{t("이용약관")}</Link>
         <Link href="/privacy" style={{ fontWeight: 700 }}>{t("개인정보처리방침")}</Link>
+        <a href="https://play.google.com/store/apps/details?id=app.maldongmu.twa" target="_blank" rel="noopener noreferrer">{t("안드로이드 앱")}</a>
       </nav>
       <p className="meta" style={{ margin: "0 0 4px", fontSize: 12 }}>
         {t("말동무의 모든 인물은 한국의 실제 데이터를 기반으로 만들어진 페르소나입니다. (특정 실존 인물과는 무관해요)")}

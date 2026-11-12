@@ -53,6 +53,9 @@ cp app/build/outputs/bundle/release/app-release.aab ~/android-tools/maldongmu-rn
 - v1.2.0: 2026-09-22 제출됨 (versionCode 5, 인앱 리뷰 창. 산출물 `~/android-tools/maldongmu-rn-v1.2.0*`)
 - v1.2.1: 2026-09-30 제출됨 (versionCode 6, 런처 아이콘 하트 말풍선. 스토어 아이콘도 같은 날 API로 교체)
 - v1.2.2: 2026-10-07 제출됨 (versionCode 7, 화면 다국어 영어·일본어 — 웹 배포로 반영, 스토어 업데이트 신호용)
+- 등록정보만 갱신: 2026-11-11 제출됨 (새 AAB 없음). 한국어 제목 `말동무 - 가상 연애, AI 채팅, AI 친구`, 설명에 밸런스 게임·상황 표현(심심할 때·외로울 때) 추가,
+  en/ja의 "메뉴는 한국어" 문구 정정, ja/zh 면책 문구 추가, 스크린샷 문구 "AI가 아니라"→"AI지만"·"실제 인구 데이터"→"인구 통계 참고" (5개 언어 재합성).
+  `listing.md`는 옛 원고 — 실제 업로드 원본은 `listings/`.
 
 ### 🧹 "DEX 코드 최적화 기준 미만(난독화 1%)" 대응 — v1.1.2 (2026-09-20)
 

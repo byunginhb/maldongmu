@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ uuid: str
     description,
     alternates: { canonical: `${SITE_URL}/persona/${uuid}` },
     robots: { index: RARE.has(p.occupation), follow: true },
-    openGraph: { title: `${title} | 말동무`, description, type: "profile", url: `${SITE_URL}/persona/${uuid}` },
+    openGraph: { title: `${title} | 말동무`, description, type: "profile", url: `${SITE_URL}/persona/${uuid}`, images: [{ url: "/og.png", width: 2400, height: 1260 }] },
     twitter: { card: "summary", title: `${title} | 말동무`, description },
   };
 }
