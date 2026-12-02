@@ -30,8 +30,10 @@ export function displayYearEndMessage(text: string): string {
 }
 
 export function yearEndSentence(reply: string): string {
-  const match = reply.match(/^\s*남길 문장\s*[:：]\s*(.+?)\s*$/u);
-  return match?.[1] ?? "";
+  const marked = reply.match(/^[ \t]*(?:\*\*)?남길 문장[ \t]*(?:\*\*)?[:：][ \t]*(?:\*\*)?[ \t]*([^\n]+)$/mu)?.[1];
+  const quoted = reply.match(/(?:문장|적어|남겨|써보)[^“"\n]{0,45}[“"]([^”"\n]+)[”"]/u)?.[1];
+  const sentence = (marked || quoted || "").trim().replace(/^\*\*|\*\*$/g, "").replace(/^[“"]|[”"]$/g, "").trim();
+  return sentence.length <= YEAR_END_INPUT_LIMIT ? sentence : "";
 }
 
 export function yearEndBannerActive(now = Date.now()): boolean {

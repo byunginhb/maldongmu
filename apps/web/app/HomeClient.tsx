@@ -52,7 +52,7 @@ const CONCERNS = ["일·직장", "연애·썸", "가족", "친구·관계", "돈
 type Popular = Card & { chats: number };
 
 export default function HomeClient({ initialFeatured, initialPopular, showYearEnd }: { initialFeatured: Card[] | null; initialPopular: Popular[] | null; showYearEnd: boolean }) {
-  const { lang, t } = useT();
+  const { t } = useT();
   const router = useRouter();
   const [featured, setFeatured] = useState<Card[] | null>(initialFeatured);
   const [popular, setPopular] = useState<Popular[]>(initialPopular ?? []);
@@ -112,9 +112,9 @@ export default function HomeClient({ initialFeatured, initialPopular, showYearEn
         </div>
       </header>
 
-      {showYearEnd && lang === "ko" && (
-        <Link href={YEAR_END_PATH} className={seasonalStyles.banner}>
-          <span><strong>{YEAR_END_TITLE}</strong><small>올해 마음에 남은 이야기 하나, 같이 꺼내볼까요?</small></span>
+      {showYearEnd && (
+        <Link href={YEAR_END_PATH} hrefLang="ko" className={seasonalStyles.banner}>
+          <span><strong>{t(YEAR_END_TITLE)}</strong><small>{t("올해 마음에 남은 이야기 하나, 같이 꺼내볼까요?")}</small></span>
           <span aria-hidden="true">→</span>
         </Link>
       )}

@@ -54,7 +54,7 @@ export default function YearEndConversation() {
       track("year_end_first_reply", { topic: attempt.topic.id });
     } else {
       const sentence = yearEndSentence(reply.content);
-      setLine(sentence);
+      setLine(sentence || attempt.story || turns[0]?.story || "");
       setFinished(true);
       track("year_end_completed", { topic: attempt.topic.id, has_sentence: Boolean(sentence) });
     }
@@ -189,6 +189,9 @@ export default function YearEndConversation() {
       {finished ? (
         <div className={styles.note}>
           <label htmlFor="year-end-line">내년에 간직할 한 문장</label>
+          {turns[1] && !yearEndSentence(turns[1].reply.content) && (
+            <p className={styles.feedback}>적어둔 이야기를 내 말로 다듬어 남겨보세요.</p>
+          )}
           <textarea id="year-end-line" ref={lineRef} rows={3} value={line} maxLength={YEAR_END_INPUT_LIMIT}
             placeholder="내 말로 남겨도 좋아요." onChange={(event) => { setLine(event.target.value); setCopyStatus(""); }} />
           <button type="button" className={styles.primary} disabled={!line.trim()} onClick={() => void copyLine()}>이 문장 복사하기</button>

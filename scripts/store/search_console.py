@@ -9,7 +9,7 @@ from googleapiclient.discovery import build
 
 SITE = "sc-domain:maldongmu.app"
 KEY = Path.home() / "android-tools" / "play-service-account.json"
-CHECK = ["/", "/about", "/ai-chat-guide", "/dating", "/grannies", "/meet", "/meet/judge", "/meet/haenyeo", "/meet/firefighter"]
+CHECK = ["/", "/about", "/year-end", "/ai-chat-guide", "/dating", "/grannies", "/meet", "/meet/judge", "/meet/haenyeo", "/meet/firefighter"]
 
 creds = service_account.Credentials.from_service_account_file(KEY, scopes=["https://www.googleapis.com/auth/webmasters.readonly"])
 sc = build("searchconsole", "v1", credentials=creds, cache_discovery=False)

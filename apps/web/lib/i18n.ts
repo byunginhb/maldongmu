@@ -41,6 +41,8 @@ export function pickLang(accept?: string | null): Lang {
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "올해의 한 장면": "One moment from this year (Korean)",
+  "올해 마음에 남은 이야기 하나, 같이 꺼내볼까요?": "Talk through a memory you want to keep.",
   "AI 대화 가이드": "AI chat guide (Korean)",
   "밸런스 게임 한 판": "A quick would-you-rather",
   "다른 질문": "Next question",
@@ -157,6 +159,8 @@ const en: Dict = {
 };
 
 const ja: Dict = {
+  "올해의 한 장면": "今年のひと場面（韓国語）",
+  "올해 마음에 남은 이야기 하나, 같이 꺼내볼까요?": "今年、心に残った出来事を話してみませんか。",
   "AI 대화 가이드": "AI会話ガイド（韓国語）",
   "밸런스 게임 한 판": "究極の二択、どっち？",
   "다른 질문": "別の質問",
