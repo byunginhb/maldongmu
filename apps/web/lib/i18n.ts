@@ -41,6 +41,7 @@ export function pickLang(accept?: string | null): Lang {
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "AI 대화 가이드": "AI chat guide (Korean)",
   "밸런스 게임 한 판": "A quick would-you-rather",
   "다른 질문": "Next question",
   "내 선택에 이웃도 동의할까요?": "Would your neighbor pick the same?",
@@ -156,6 +157,7 @@ const en: Dict = {
 };
 
 const ja: Dict = {
+  "AI 대화 가이드": "AI会話ガイド（韓国語）",
   "밸런스 게임 한 판": "究極の二択、どっち？",
   "다른 질문": "別の質問",
   "내 선택에 이웃도 동의할까요?": "ご近所さんも同じ方を選ぶでしょうか？",

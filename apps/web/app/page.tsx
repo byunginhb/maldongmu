@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { PersonaCard as Card } from "@maldongmu/shared";
 import { serverGet } from "../lib/server-api";
+import { yearEndBannerActive } from "../lib/year-end";
 import HomeClient from "./HomeClient";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -11,5 +12,5 @@ export default async function Home() {
     serverGet<Card[]>("/personas/featured", 300), // 오늘의 이웃은 날짜가 바뀌면 달라지므로 짧게
     serverGet<(Card & { chats: number })[]>("/personas/popular", 300),
   ]);
-  return <HomeClient initialFeatured={featured} initialPopular={popular} />;
+  return <HomeClient initialFeatured={featured} initialPopular={popular} showYearEnd={yearEndBannerActive()} />;
 }

@@ -15,6 +15,8 @@ import RevealList from "../components/RevealList";
 import LoginSheet from "../components/LoginSheet";
 import { useT } from "../components/LangProvider";
 import HomeBalanceGame from "../components/HomeBalanceGame";
+import { YEAR_END_PATH, YEAR_END_TITLE } from "../lib/year-end";
+import seasonalStyles from "./year-end/year-end.module.css";
 
 // 헤더 장식용 아바타 시드 (고정 — 같은 인물은 항상 같은 사진)
 const HERO_SEEDS = [
@@ -49,8 +51,8 @@ const CONCERNS = ["일·직장", "연애·썸", "가족", "친구·관계", "돈
 
 type Popular = Card & { chats: number };
 
-export default function HomeClient({ initialFeatured, initialPopular }: { initialFeatured: Card[] | null; initialPopular: Popular[] | null }) {
-  const { t } = useT();
+export default function HomeClient({ initialFeatured, initialPopular, showYearEnd }: { initialFeatured: Card[] | null; initialPopular: Popular[] | null; showYearEnd: boolean }) {
+  const { lang, t } = useT();
   const router = useRouter();
   const [featured, setFeatured] = useState<Card[] | null>(initialFeatured);
   const [popular, setPopular] = useState<Popular[]>(initialPopular ?? []);
@@ -110,6 +112,12 @@ export default function HomeClient({ initialFeatured, initialPopular }: { initia
         </div>
       </header>
 
+      {showYearEnd && lang === "ko" && (
+        <Link href={YEAR_END_PATH} className={seasonalStyles.banner}>
+          <span><strong>{YEAR_END_TITLE}</strong><small>올해 마음에 남은 이야기 하나, 같이 꺼내볼까요?</small></span>
+          <span aria-hidden="true">→</span>
+        </Link>
+      )}
       <HomeBalanceGame featured={featured} onLoginRequired={() => setShowLogin(true)} />
 
       {/* 가상 연애 추천: 기존 홈 등장 모션과 LoginSheet를 유지한다. */}

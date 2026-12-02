@@ -1,12 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { publicPageMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = {
-  title: "서비스 소개 — AI 친구·가상 연애·셋이서 수다",
-  alternates: { canonical: "/about" },
-  description:
-    "말동무는 AI 친구와 일상 수다, 가상 연애, 셋이서 수다, 밸런스 게임을 즐기는 대화 서비스예요. 100만 페르소나는 대한민국의 실제 인구통계·지리·성격 특성 분포를 기반으로 합성된 최초의 대규모 우리말 페르소나 데이터셋으로 만들어졌습니다.",
-};
+export const metadata = publicPageMetadata(
+  "/about",
+  "서비스 소개 — AI 친구·가상 연애·셋이서 수다",
+  "말동무는 한국인 AI 이웃을 골라 대화하는 서비스예요. 어떤 대화를 할 수 있는지, 로그인 없이 어떻게 시작하는지, AI 이웃은 어떻게 만들어졌는지 알아보세요.",
+);
 
 const box: React.CSSProperties = {
   background: "var(--paper)",
@@ -20,18 +19,26 @@ const link: React.CSSProperties = { color: "var(--coral-deep)", fontWeight: 600 
 
 export default function AboutPage() {
   return (
-    <main className="page">
+    <main className="page" lang="ko">
       <h1 className="dot-title">말동무 이야기</h1>
       <p className="meta" style={{ margin: "0 0 24px" }}>오늘은 누구랑 얘기할까요?</p>
 
       <section>
-        <h2 className="dot-title">어떤 서비스인가요</h2>
+        <h2 className="dot-title">말동무는 어떤 서비스인가요?</h2>
         <div style={box}>
           <p style={{ margin: 0 }}>
-            말동무는 100만 명의 한국인 페르소나를 검색하고 대화하는 서비스입니다.
-            제주의 해녀부터 여든의 시인까지 — 현실에서는 스치기도 어려운 이웃들과
-            나이·지역·직업의 벽 없이 이야기를 나눠보세요. 특히 평소엔 기회가 없는
-            <b> 다른 세대와의 대화</b>를 쉽게 만들어드리는 것이 말동무의 목표예요.
+            말동무는 100만 명의 한국인 AI 페르소나를 검색하고 대화하는 서비스예요.
+            제주 해녀나 여든의 시인처럼 지역·세대·직업이 다른 가상의 이웃을 골라 일상 수다를 나눌 수 있어요.
+          </p>
+        </div>
+      </section>
+
+      <section style={{ marginTop: 28 }}>
+        <h2 className="dot-title">가입 없이 AI 친구와 대화할 수 있나요?</h2>
+        <div style={box}>
+          <p style={{ margin: 0 }}>
+            네. 웹에서 이웃을 골라 게스트로 대화를 시작할 수 있어요. 게스트 대화 한도에 도달하면 로그인 안내가 표시돼요.
+            첫 문장이 떠오르지 않으면 <Link href="/ai-chat-guide" style={link}>AI 대화 예시</Link>를 골라 써보세요.
           </p>
         </div>
       </section>
@@ -57,7 +64,7 @@ export default function AboutPage() {
         <h2 className="dot-title">100만 명은 어떻게 만들어졌나요</h2>
         <div style={box}>
           <p style={{ marginTop: 0 }}>
-            말동무의 인물들은 아무렇게나 지어낸 데이터가 아닙니다. NVIDIA가 공개한{" "}
+            말동무의 AI 이웃은 NVIDIA가 공개한{" "}
             <a
               href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea"
               target="_blank"
@@ -66,7 +73,7 @@ export default function AboutPage() {
             >
               Nemotron-Personas-Korea
             </a>
-            , 즉 <b>최초의 대규모 우리말 페르소나 데이터셋</b>을 기반으로 합니다.
+            {" "}데이터셋을 기반으로 만들어졌어요.
           </p>
           <p>
             이 데이터셋은 대한민국의 실제 인구통계학적·지리적·성격 특성 분포를 반영해
@@ -97,14 +104,11 @@ export default function AboutPage() {
       </section>
 
       <section style={{ marginTop: 28 }}>
-        <h2 className="dot-title">기억해주세요</h2>
+        <h2 className="dot-title">AI 이웃은 실제 사람인가요?</h2>
         <div style={box}>
           <p style={{ margin: 0 }}>
-            말동무의 모든 인물은 <b>한국의 실제 데이터를 기반으로 만들어진 페르소나</b>입니다.
-            통계가 그려낸 "정말 있을 법한 이웃"이지, 특정 실존 인물을 표현한 것은 아니에요.
-            프로필 사진도 실존 인물의 사진이 아닌 AI 생성 이미지입니다. 인물의 이름이 실제
-            누군가와 같더라도 우연의 일치이며, 대화는 AI가 실시간으로 만들어가는 이야기라
-            사실과 다를 수 있습니다.
+            말동무의 이웃은 <b>가상의 AI 페르소나</b>예요. 프로필 사진과 채팅 답변도 AI가 생성해요.
+            인물의 이름이 실제 누군가와 같더라도 우연의 일치이며, 답변에는 사실과 다른 내용이 있을 수 있어요.
           </p>
         </div>
       </section>

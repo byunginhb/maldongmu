@@ -19,6 +19,7 @@ export default function Footer() {
     >
       {/* 검색엔진이 홈에서 바로 따라갈 수 있는 내부 링크 (큐레이션 페이지 발견 경로) */}
       <nav aria-label={t("둘러보기")} style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", fontSize: 13, marginBottom: 12 }}>
+        <Link href="/ai-chat-guide" hrefLang="ko">{t("AI 대화 가이드")}</Link>
         <Link href="/dating">{t("가상 연애")}</Link>
         <Link href="/grannies">{t("욕쟁이 할매")}</Link>
         <Link href="/meet">{t("만나보고 싶던 사람들")}</Link>

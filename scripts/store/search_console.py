@@ -3,12 +3,13 @@
   ~/android-tools/play-venv/bin/python scripts/store/search_console.py
 서비스 계정(play-publisher)이 Search Console 속성 사용자로 등록되어 있어야 한다. 읽기 전용."""
 import datetime as dt
+from pathlib import Path
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 
 SITE = "sc-domain:maldongmu.app"
-KEY = "/Users/byungin/android-tools/play-service-account.json"
-CHECK = ["/", "/dating", "/grannies", "/meet", "/meet/judge", "/meet/haenyeo", "/meet/firefighter"]
+KEY = Path.home() / "android-tools" / "play-service-account.json"
+CHECK = ["/", "/about", "/ai-chat-guide", "/dating", "/grannies", "/meet", "/meet/judge", "/meet/haenyeo", "/meet/firefighter"]
 
 creds = service_account.Credentials.from_service_account_file(KEY, scopes=["https://www.googleapis.com/auth/webmasters.readonly"])
 sc = build("searchconsole", "v1", credentials=creds, cache_discovery=False)

@@ -1,7 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { publicPageMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = { title: "이용약관" };
+export const metadata = publicPageMetadata(
+  "/terms",
+  "이용약관",
+  "말동무 AI 대화 서비스의 이용 조건, AI 페르소나와 대화의 특성, 서비스 이용 시 지켜야 할 사항을 확인하세요.",
+);
 
 const h: React.CSSProperties = { fontSize: 15, fontWeight: 700, margin: "22px 0 6px" };
 const p: React.CSSProperties = { margin: "0 0 8px", fontSize: 14, lineHeight: 1.75 };

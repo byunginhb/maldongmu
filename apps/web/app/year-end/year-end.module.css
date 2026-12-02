@@ -1,0 +1,212 @@
+.page {
+  --ink: #292f2e;
+  --muted: #655b4e;
+  --night: #293d3b;
+  --night-border: #526663;
+  --warm: #f8e8c6;
+}
+
+.cover {
+  background: var(--night);
+  border-radius: 20px 20px 4px 4px;
+  color: #fffdf8;
+  padding: 19px clamp(20px, 6vw, 40px) 28px;
+}
+
+.home {
+  color: var(--warm);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.cover h1 {
+  font-size: clamp(30px, 7vw, 45px);
+  margin: 0;
+  color: var(--warm);
+}
+
+.coverQuestion {
+  font-size: clamp(18px, 5vw, 23px);
+  font-weight: 650;
+  line-height: 1.45;
+  margin: 12px 0 0;
+  letter-spacing: -.03em;
+}
+
+.coverDetail {
+  border-top: 1px solid var(--night-border);
+  color: #f1e8d7;
+  font-size: 14px;
+  margin: 20px 0 0;
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.sheet {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px 4px 20px 20px;
+  color: var(--ink);
+  padding: 23px clamp(16px, 5vw, 34px) 24px;
+  scroll-margin-top: 16px;
+}
+
+.host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line);
+}
+
+.host p,
+.feedback {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.topics {
+  border: 0;
+  padding: 0;
+  margin: 20px 0 0;
+  min-inline-size: 0;
+}
+
+.topics legend,
+.form label,
+.note label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.topics legend { padding: 0 0 8px; }
+
+.topic {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.topic:has(:checked) {
+  border-color: #56706a;
+  background: #eef2ea;
+}
+
+.topic input {
+  margin: 5px 0 0;
+  accent-color: #394f49;
+  width: 16px;
+  height: 16px;
+}
+
+.topicQuestion {
+  color: var(--muted);
+  display: block;
+  font-size: 13px;
+  margin-top: 1px;
+}
+
+.form,
+.note {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.form textarea,
+.note textarea {
+  background: var(--paper);
+  border: 1px solid #9a8b78;
+  border-radius: 10px;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  padding: 10px 12px;
+  width: 100%;
+  resize: vertical;
+}
+
+.note {
+  border-top: 2px solid var(--night);
+  padding-top: 14px;
+}
+
+.primary,
+.secondary {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 9px 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.primary { background: var(--night); color: #fffdf8; }
+.primary:not(:disabled):hover { background: #3b5350; }
+.primary:disabled { background: #e7e3d9; color: #655b4e; cursor: default; }
+.secondary { background: transparent; color: var(--night); border-color: var(--line); }
+
+.cover :focus-visible,
+.sheet :focus-visible {
+  outline: 2px solid #9d471d;
+  outline-offset: 3px;
+}
+
+.cover :focus-visible { outline-color: var(--warm); }
+
+.thread, .pending { margin-top: 17px; }
+.threadTitle { margin: 0 0 10px; font-size: 15px; }
+.turn { display: grid; gap: 8px; margin: 8px 0; }
+
+.story,
+.reply {
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: 10px;
+  max-width: 94%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.story { justify-self: end; background: var(--sand); }
+.reply { background: #eef2ea; justify-self: start; }
+.reply p, .error { margin: 0; }
+.error { color: #9b3429; font-size: 14px; }
+.pending > p:first-child { color: var(--muted); font-size: 13px; }
+
+.report {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  text-decoration: underline;
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  margin: -9px 0 16px;
+  color: #f8e8c6;
+  background: #293d3b;
+}
+
+.banner strong, .banner small { display: block; }
+.banner strong { font-size: 17px; }
+.banner small { color: #f1e8d7; font-size: 13px; }
+.banner:hover { background: #3b5350; }
+.banner:focus-visible { outline: 2px solid #9d471d; outline-offset: 3px; }

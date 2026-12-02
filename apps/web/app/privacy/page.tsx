@@ -1,7 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { publicPageMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = { title: "개인정보처리방침" };
+export const metadata = publicPageMetadata(
+  "/privacy",
+  "개인정보처리방침",
+  "말동무에서 수집하는 정보, 개인정보의 이용과 보관, 계정 및 데이터 삭제 방법을 확인하세요.",
+);
 
 const h: React.CSSProperties = { fontSize: 15, fontWeight: 700, margin: "22px 0 6px" };
 const p: React.CSSProperties = { margin: "0 0 8px", fontSize: 14, lineHeight: 1.75 };

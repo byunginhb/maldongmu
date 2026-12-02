@@ -80,7 +80,7 @@ test('최근 목록은 크기 제한을 지키며 외부에 변경 가능한 내
 });
 
 test('메뉴 이동과 뽑기 화면 정적 계약 및 기존 홈 연결을 보존한다', () => {
-  const home = read('app/page.tsx');
+  const home = read('app/HomeClient.tsx');
   const nav = read('components/TabBar.tsx');
   for (const source of [home, nav]) {
     assert.doesNotMatch(source, /\/grannies|욕쟁이 할매|GRANNY_FACES/);
@@ -90,12 +90,12 @@ test('메뉴 이동과 뽑기 화면 정적 계약 및 기존 홈 연결을 보�
   assert.equal((home.match(/loading="eager"/g) || []).length, 1);
   assert.match(nav, /href: "\/draw", label: "뽑기"/);
   assert.equal((nav.match(/company-nav-draw/g) || []).length, 1);
-  const meet = read('app/meet/page.tsx');
+  const meet = read('app/meet/MeetClient.tsx');
   const granny = meet.indexOf('data-testid="company-meet-granny"');
   assert.ok(granny > 0 && granny < meet.indexOf('{items === null'));
   assert.match(meet, /href="\/grannies"/);
   assert.match(meet, /t\("지역별 사투리 할매"\)/);
-  const grannies = read('app/grannies/page.tsx');
+  const grannies = read('app/grannies/GranniesClient.tsx');
   assert.match(grannies, /company-grannies-back/);
   assert.match(grannies, /router.push\("\/meet"\)/);
   assert.match(grannies, /apiPost<\{ id: string \}>\("\/conversations", \{ personaUuid: uuid \}\)/);

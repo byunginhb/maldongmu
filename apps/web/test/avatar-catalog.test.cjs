@@ -162,7 +162,7 @@ test('등록 PNG 48장: 물리 bytes·SHA-256·PNG 크기', () => {
 });
 
 test('실제 HERO_SEEDS의 선택 경로·파일 바이트 합계 출력', () => {
-  const page = read('app/page.tsx');
+  const page = read('app/HomeClient.tsx');
   const ast = ts.createSourceFile('page.tsx', page, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   let seeds;
   function visit(node) {
@@ -203,7 +203,7 @@ test('실제 HERO_SEEDS의 선택 경로·파일 바이트 합계 출력', () =>
 });
 
 test('홈 모션과 가상 연애 정적 계약', () => {
-  const page = read('app/page.tsx');
+  const page = read('app/HomeClient.tsx');
   const css = read('app/globals.css');
   assert.equal((page.match(/data-testid="company-home-reveal"/g) || []).length, 2);
   const dating = read('components/HomeDatingPicks.tsx');

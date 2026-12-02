@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { PersonaDetail } from "@maldongmu/shared";
 import Avatar from "../../../components/Avatar";
-import { serverGet, SITE_URL } from "../../../lib/server-api";
+import { serverGet } from "../../../lib/server-api";
+import { SITE_URL, WEBSITE_ID } from "../../../lib/seo";
 import { RARE } from "../../../lib/rare";
 import { BackButton, StartChat } from "./PersonaActions";
 import { headers } from "next/headers";
@@ -59,7 +60,7 @@ export default async function PersonaPage({ params }: { params: Promise<{ uuid: 
     name: `${p.name} — ${p.age}세 ${p.occupation}`,
     description: p.oneLiner,
     url: `${SITE_URL}/persona/${uuid}`,
-    isPartOf: { "@type": "WebSite", name: "말동무", url: SITE_URL },
+    isPartOf: { "@id": WEBSITE_ID },
     about: { "@type": "Thing", name: `${p.occupation} AI 페르소나`, description: "실제 한국 인구 통계 데이터로 만든 가상 인물" },
   };
 

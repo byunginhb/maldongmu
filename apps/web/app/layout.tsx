@@ -9,7 +9,7 @@ import LimitNotice from "../components/LimitNotice";
 import { LangProvider } from "../components/LangProvider";
 import { pickLang } from "../lib/i18n";
 import { headers } from "next/headers";
-import { SITE_URL } from "../lib/server-api";
+import { ORGANIZATION_ID, SITE_IMAGE, SITE_URL, WEBSITE_ID } from "../lib/seo";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     description: "AI 친구와 일상 수다부터 가상 연애까지. 100만 명의 이웃과 대화해보세요.",
     url: SITE_URL,
     siteName: "말동무",
-    images: [{ url: "/og.png", width: 2400, height: 1260 }],
+    images: [SITE_IMAGE],
     locale: "ko_KR",
     type: "website",
   },
@@ -37,17 +37,18 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "말동무 — 오늘은 누구랑 얘기할까요?",
     description: "평소엔 만나기 어려운 100만 명의 이웃과 대화해보세요.",
-    images: ["/og.png"],
+    images: [SITE_IMAGE],
   },
 };
 
 // 검색엔진용 구조화 데이터: 사이트·운영 주체·안드로이드 앱
 const JSON_LD = [
-  { "@context": "https://schema.org", "@type": "WebSite", name: "말동무", alternateName: "maldongmu", url: SITE_URL, inLanguage: "ko" },
-  { "@context": "https://schema.org", "@type": "Organization", name: "말동무", url: SITE_URL, logo: `${SITE_URL}/logo.png` },
+  { "@context": "https://schema.org", "@type": "WebSite", "@id": WEBSITE_ID, name: "말동무", alternateName: "maldongmu", url: SITE_URL, inLanguage: ["ko", "en", "ja"], publisher: { "@id": ORGANIZATION_ID } },
+  { "@context": "https://schema.org", "@type": "Organization", "@id": ORGANIZATION_ID, name: "말동무", url: SITE_URL, logo: `${SITE_URL}/logo.png` },
   {
     "@context": "https://schema.org", "@type": "MobileApplication", name: "말동무", operatingSystem: "ANDROID", applicationCategory: "EntertainmentApplication",
     installUrl: "https://play.google.com/store/apps/details?id=app.maldongmu.twa", offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+    publisher: { "@id": ORGANIZATION_ID },
   },
 ];
 

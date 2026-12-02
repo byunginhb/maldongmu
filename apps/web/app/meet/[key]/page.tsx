@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { PersonaCard as Card } from "@maldongmu/shared";
 import PersonaCard from "../../../components/PersonaCard";
-import { serverGet, SITE_URL } from "../../../lib/server-api";
+import { serverGet } from "../../../lib/server-api";
+import { publicPageMetadata, SITE_URL, WEBSITE_ID } from "../../../lib/seo";
 
 interface Group { key: string; label: string; blurb: string; count: number; items: Card[] }
 const load = (key: string) => serverGet<Group>(`/personas/occupations/${encodeURIComponent(key)}?limit=24`, 86400);
@@ -15,13 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
   if (!g) return { title: "이웃을 찾지 못했어요", robots: { index: false } };
   const title = `${g.label}와 대화하기 — AI ${g.label} 페르소나 ${g.count.toLocaleString()}명`;
   const description = `${g.blurb}. 실제 인구 데이터로 만든 ${g.label} AI 페르소나와 지금 바로 이야기해보세요. 회원가입 없이 시작.`;
-  return {
-    title,
-    description,
-    alternates: { canonical: `${SITE_URL}/meet/${key}` },
-    openGraph: { title: `${title} | 말동무`, description, url: `${SITE_URL}/meet/${key}`, type: "website", images: [{ url: "/og.png", width: 2400, height: 1260 }] },
-    twitter: { card: "summary_large_image", title: `${title} | 말동무`, description },
-  };
+  return publicPageMetadata(`/meet/${key}`, title, description);
 }
 
 export default async function OccupationPage({ params }: { params: Promise<{ key: string }> }) {
@@ -34,7 +29,7 @@ export default async function OccupationPage({ params }: { params: Promise<{ key
     name: `${g.label}와 대화하기`,
     description: g.blurb,
     url: `${SITE_URL}/meet/${key}`,
-    isPartOf: { "@type": "WebSite", name: "말동무", url: SITE_URL },
+    isPartOf: { "@id": WEBSITE_ID },
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [

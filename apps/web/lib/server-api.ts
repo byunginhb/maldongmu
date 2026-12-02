@@ -10,6 +10,3 @@ export async function serverGet<T>(path: string, revalidate = 3600): Promise<T |
     return null;
   }
 }
-
-// 대표 주소는 www로 고정 — Vercel이 maldongmu.app을 www로 넘기므로 canonical·사이트맵도 같은 쪽이어야 한다 (환경변수로 바꾸지 않는다)
-export const SITE_URL = "https://www.maldongmu.app";

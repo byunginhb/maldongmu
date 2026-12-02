@@ -15,6 +15,7 @@ import ReviewSheet from "../../../components/ReviewSheet";
 import ReportSheet from "../../../components/ReportSheet";
 import { useT } from "../../../components/LangProvider";
 import { takeOnboardingDraft } from "../../../lib/onboarding-draft";
+import { displayYearEndMessage } from "../../../lib/year-end";
 
 interface Msg extends ConversationMessage { streaming?: boolean }
 interface Affection { score: number; change: number; note: string }
@@ -256,7 +257,7 @@ function ChatRoom({ id }: { id: string }) {
         {msgs.map((m, i) => {
           const speaker = participants.find((p) => p.uuid === m.speakerUuid) ?? persona;
           return m.role === "user"
-            ? <div key={m.id ?? `local-${i}`} className="bubble user">{m.content}</div>
+            ? <div key={m.id ?? `local-${i}`} className="bubble user">{displayYearEndMessage(m.content)}</div>
             : <div key={m.id ?? `local-${i}`} className={`bubble-row ${isGroup && speaker?.uuid === participants[1]?.uuid ? "friend-two" : ""}`}>
                 {speaker && <Avatar uuid={speaker.uuid} sex={speaker.sex} age={speaker.age} size={28} radius={8} />}
                 <div className="speaker-message">
