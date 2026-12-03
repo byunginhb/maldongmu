@@ -14,7 +14,7 @@ export default function YearEndPage() {
       <header className={styles.cover}>
         <Link href="/" className={styles.home}>〈 말동무 홈</Link>
         <h1 className="dot-title">{YEAR_END_TITLE}</h1>
-        <p className={styles.coverQuestion}>올해에서 한 장면만 남긴다면<br />어떤 이야기를 꺼내고 싶으세요?</p>
+        <p className={styles.coverQuestion}>올해의 한 장면만 남긴다면<br />어떤 이야기를 꺼내고 싶으세요?</p>
         <p className={styles.coverDetail}>AI 이웃과 이야기를 나누고, 내년에 간직할 한 문장을 남겨보세요.</p>
       </header>
       <YearEndConversation />

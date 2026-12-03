@@ -1,5 +1,5 @@
 export const YEAR_END_PATH = "/year-end";
-export const YEAR_END_TITLE = "올해의 한 장면";
+export const YEAR_END_TITLE = "2026년을 마무리하며";
 export const YEAR_END_HOST = { uuid: "871ebeeaf74d4b9eab6050ecb5508193", name: "이동정", sex: "여자", age: 76 };
 export const YEAR_END_INPUT_LIMIT = 500;
 
