@@ -300,7 +300,7 @@ export default function AdminPage() {
         const s = funnel.steps;
         const pct = (v: number) => (s.users ? `${Math.round((v / s.users) * 1000) / 10}%` : "–");
         const rows: [string, number][] = [["방문(가입)", s.users], ["대화방 생성", s.startedConversation], ["첫 메시지", s.sent1],
-          ["메시지 5+", s.sent5], ["메시지 20+", s.sent20], ["2일+ 재방문", s.returned], ["가상 연애 대화", s.dating], ["로그인", s.loggedIn]];
+          ["메시지 5+", s.sent5], ["메시지 20+", s.sent20], ["2일 이상 메시지 전송", s.returned], ["가상 연애 대화", s.dating], ["로그인", s.loggedIn]];
         return (
           <>
             <h2 className="dot-title" style={{ marginBottom: 4 }}>퍼널 (최근 {funnel.days}일 가입 코호트)</h2>
@@ -312,6 +312,11 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
+            <p style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 600 }}>첫 메시지를 보낸 {n(s.sent1)}명 중</p>
+            <p className="meta" style={{ margin: "0 0 16px" }}>
+              {s.sent1 ? `5개 이상 전송 ${n(s.sent5)}명 (${Math.round(100 * s.sent5 / s.sent1)}%) · 다른 날에도 전송 ${n(s.returned)}명 (${Math.round(100 * s.returned / s.sent1)}%)` : "아직 대화 기록이 없어요."}
+              <br />날짜는 UTC 기준이며 가입 후 관찰 기간은 사람마다 달라요.
+            </p>
             <p className="meta" style={{ margin: "0 0 6px" }}>유입 경로 (visit 이벤트, 사용자 수)</p>
             <div className="chip-wrap" style={{ marginBottom: 28 }}>
               {funnel.sources.length === 0 && <span className="meta">아직 없음</span>}

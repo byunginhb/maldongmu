@@ -1,0 +1,86 @@
+.panel {
+  margin: 0 0 26px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.person, .row, .ask, .previewActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.person {
+  padding: 14px 16px;
+  border-bottom: 1px dashed var(--line);
+}
+.who { flex: 1; min-width: 0; line-height: 1.4; }
+.who b, .who small { display: block; }
+.who small, .quiet { color: #715845; font-size: 13px; }
+.resume { color: var(--coral-deep); font-weight: 650; font-size: 14px; }
+.row, .previewActions { justify-content: space-between; }
+.row { margin: 6px 16px 0; }
+.quiet {
+  min-height: 44px;
+  padding: 0 3px;
+  border: 0;
+  background: none;
+  font-weight: 550;
+}
+.question {
+  margin: 4px 16px 16px;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: -.025em;
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+.ask {
+  min-height: 46px;
+  width: calc(100% - 32px);
+  margin: 0 16px 16px;
+  padding: 9px 12px;
+  justify-content: center;
+  background: var(--sand);
+  border: 0;
+  border-radius: 12px;
+  color: var(--brown);
+  font-size: 14px;
+  font-weight: 600;
+}
+.panel button:disabled { opacity: .65; cursor: default; }
+.panel :is(a,button):focus-visible, .ideas button:focus-visible, .preview button:focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 2px;
+}
+.ideas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 0 2px 3px;
+}
+.idea {
+  font-size: 14px;
+  color: var(--brown);
+  padding: 8px 12px;
+  min-height: 44px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  text-align: left;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ideas .quiet { color: var(--coral-deep); }
+.preview {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 4px 14px;
+}
+.preview p { margin: 0; font-weight: 600; }
+.preview small { color: #715845; }
+.previewActions .quiet:last-child { color: var(--coral-deep); font-weight: 650; }
+.panel :is(button,a):hover, .ideas button:hover { background: var(--cream); }

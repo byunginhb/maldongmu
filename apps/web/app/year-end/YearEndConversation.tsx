@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import Avatar from "../../components/Avatar";
 import LoginSheet from "../../components/LoginSheet";
 import ReportSheet from "../../components/ReportSheet";
@@ -199,6 +200,9 @@ export default function YearEndConversation() {
           {turns[1]?.reply.id && yearEndSentence(turns[1].reply.content) && (
             <button type="button" className={styles.report} onClick={() => setReport(turns[1].reply)}>이 문장 신고</button>
           )}
+          {room.current && turns.length > 0 && <Link href={`/chat/${room.current}`} className={styles.secondary}
+            style={{ display: "block", textAlign: "center", padding: "12px 0" }}
+            onClick={() => track("year_end_continue")}>동정님과 이어서 대화하기 →</Link>}
           <button type="button" className={styles.secondary} onClick={restart}>새 이야기 시작하기</button>
         </div>
       ) : (

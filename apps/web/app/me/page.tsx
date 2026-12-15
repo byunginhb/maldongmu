@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiGet, clearToken, socialLoginUrl } from "../../lib/api";
+import type { RoomSummary } from "../../lib/conversation-topics";
 import Avatar from "../../components/Avatar";
 import DotDivider from "../../components/DotDivider";
 import RevealList from "../../components/RevealList";
@@ -10,23 +11,9 @@ import { Skeleton } from "../../components/ui";
 import { RARE } from "../../lib/rare";
 import { useT } from "../../components/LangProvider";
 
-interface ConvItem {
-  id: string;
-  personaUuid: string;
-  title: string;
+interface ConvItem extends RoomSummary {
   createdAt: string;
-  lastMessageAt: string;
-  userMsgs: number;
-  name: string;
-  age: number;
-  sex: string;
   occupation: string;
-  oneLiner: string;
-  mode?: "dating" | null;
-  secondPersonaUuid?: string | null;
-  secondName?: string;
-  secondSex?: string;
-  secondAge?: number;
 }
 
 interface Me {
@@ -68,7 +55,7 @@ export default function MePage() {
   const talked = new Set(solo.filter((c) => c.userMsgs > 0).map((c) => c.personaUuid));
   const seen = new Set<string>();
   const neighbors = solo.filter((c) => {
-    if (!talked.has(c.personaUuid) || seen.has(c.personaUuid)) return false;
+    if (!c.userMsgs || seen.has(c.personaUuid)) return false;
     seen.add(c.personaUuid);
     return true; // 목록은 lastMessageAt DESC → 인물별 최근 대화방
   });

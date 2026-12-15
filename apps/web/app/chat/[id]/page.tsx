@@ -1,10 +1,13 @@
 "use client";
 
-import { use, useEffect, useRef, useState } from "react";
+import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PersonaCard as Card, ChatStreamEvent } from "@maldongmu/shared";
 import { apiGet, apiPost, chatFeatures, streamChat, fetchGreeting, createShare, track, LoginRequiredError, QuotaExceededError,
   type ConversationSnapshot, type ConversationMessage } from "../../../lib/api";
+import { chatTimer } from "../../../lib/chat-engagement";
+import ChatIdeas from "../../../components/ChatIdeas";
+import { kstDay, questionFromParam, readBookmark, questions, rememberQuestion, writeBookmark } from "../../../lib/conversation-topics";
 import Avatar from "../../../components/Avatar";
 import LoginSheet from "../../../components/LoginSheet";
 import QuotaSheet from "../../../components/QuotaSheet";
@@ -75,12 +78,15 @@ function ChatRoom({ id }: { id: string }) {
   const [error, setError] = useState("");
   const [turn, setTurn] = useState(0);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const active = useRef<{ controller: AbortController; finished: Promise<void> } | null>(null);
   const transition = useRef(false);
   const mounted = useRef(true);
   const nearBottom = useRef(true);
   const onboardingHandled = useRef(false);
+  const draftSource = useRef<"home" | "idea" | null>(null);
+  const originalDraft = useRef("");
+  const userMessages = msgs.filter((m) => m.role === "user");
   const isGroup = participants.length === 2;
   const isDating = mode === "dating";
   const persona = participants[0];
@@ -121,8 +127,33 @@ function ChatRoom({ id }: { id: string }) {
   }, [id]);
 
   useEffect(() => {
+    if (!persona) return;
+    const timer = chatTimer((seconds) => track("chat_active_" + seconds));
+    const interact = () => { if (!document.hidden) timer.interact(performance.now()); };
+    const pause = () => timer.pause(performance.now());
+    const events = ["pointerdown", "keydown", "touchmove", "wheel"];
+    for (const event of events) window.addEventListener(event, interact, { passive: true });
+    document.addEventListener("visibilitychange", pause);
+    const interval = window.setInterval(() => timer.tick(performance.now()), 5000);
+    return () => {
+      clearInterval(interval);
+      for (const event of events) window.removeEventListener(event, interact);
+      document.removeEventListener("visibilitychange", pause);
+      pause();
+    };
+  }, [persona?.uuid]);
+
+  useLayoutEffect(() => {
+    const field = inputRef.current;
+    if (!field) return;
+    field.style.height = "auto";
+    field.style.height = Math.min(field.scrollHeight + 2, 124) + "px";
     if (nearBottom.current) bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight });
-  }, [msgs]);
+  }, [input]);
+
+  useEffect(() => {
+    if (nearBottom.current) bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight });
+  }, [msgs, busy]);
 
   const interrupt = async () => {
     const job = active.current;
@@ -164,6 +195,10 @@ function ChatRoom({ id }: { id: string }) {
       setStopping(false);
     }
     if (!mounted.current) return;
+    const source = draftSource.current;
+    const original = originalDraft.current;
+    originalDraft.current = "";
+    draftSource.current = null;
     setInput("");
     setError("");
     setBusy(true);
@@ -205,8 +240,19 @@ function ChatRoom({ id }: { id: string }) {
           setMsgs((m) => m.map((message, i) => i === m.length - 1 && message.role === "assistant"
             ? { ...message, content: message.content + delta } : message));
         }, { signal: controller.signal, onEvent });
+        if (!controller.signal.aborted) {
+          const mark = readBookmark(kstDay());
+          const saved = mark?.id === id && questions[mark.index][lang] === (original || text);
+          if (saved) writeBookmark(null);
+          if (source || saved) rememberQuestion(original || text, lang, kstDay());
+          if (source || saved) track("question_sent", { source: saved ? "saved" : source });
+        }
       } catch (e) {
         if (!controller.signal.aborted && mounted.current) {
+          if (e instanceof LoginRequiredError || e instanceof QuotaExceededError) {
+            draftSource.current = source;
+            originalDraft.current = original;
+          }
           if (e instanceof LoginRequiredError) { setShowLogin(true); setInput(text); }
           else if (e instanceof QuotaExceededError) { setShowQuota(true); setInput(text); }
           else setError(e instanceof Error ? e.message : t("연결을 잠시 쉬고 있어요. 다시 이야기해주세요."));
@@ -232,7 +278,16 @@ function ChatRoom({ id }: { id: string }) {
     if (loading || !persona || busy || transition.current || active.current || onboardingHandled.current) return;
     onboardingHandled.current = true;
     const text = takeOnboardingDraft(id);
-    if (text) void send(text);
+    if (text) { void send(text); return; }
+    const url = new URL(window.location.href);
+    const question = questionFromParam(url.searchParams.get("question"), lang);
+    if (question && !input) {
+      setInput(question);
+      draftSource.current = "home";
+      originalDraft.current = question;
+      url.searchParams.delete("question");
+      window.history.replaceState(null, "", url);
+    }
   });
 
   return (
@@ -267,6 +322,15 @@ function ChatRoom({ id }: { id: string }) {
                 </div>
               </div>;
         })}
+        {!isGroup && persona && !loading && !busy && !input && !error && msgs.at(-1)?.role === "assistant" && (
+          <ChatIdeas id={id} turns={userMessages.length} dating={isDating} lastSent={userMessages.at(-1)?.content}
+            onChoose={(draft) => {
+              draftSource.current = "idea";
+              originalDraft.current = draft;
+              setInput(draft);
+              inputRef.current?.focus();
+            }} />
+        )}
         {isGroup && !loading && !msgs.some((m) => m.role === "user") && <div className="group-topic-list">
           <p className="meta">{t("이런 이야기로 시작해볼까요?")}</p>
           {TOPICS.map((topic) => <button key={topic} className="chip" disabled={busy} onClick={() => send(t(topic))}>{t(topic)}</button>)}
@@ -279,8 +343,15 @@ function ChatRoom({ id }: { id: string }) {
       </div>}
       {isDating && !loading && <AffectionMeter score={affection.score} change={affection.change} note={t(affection.note)} onShare={share} />}
       <form className="chat-input-row" onSubmit={(e) => { e.preventDefault(); send(); }}>
-        <input data-testid="company-message-input" ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && e.nativeEvent.isComposing) e.preventDefault(); }}
+        <textarea rows={1} data-testid="company-message-input" ref={inputRef} value={input} onChange={(e) => {
+            setInput(e.target.value);
+            if (!e.target.value) { draftSource.current = null; originalDraft.current = ""; }
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return;
+            e.preventDefault();
+            e.currentTarget.form?.requestSubmit();
+          }}
           aria-label={t("메시지")} placeholder={isGroup && busy ? t("한마디 보내고 대화에 끼어들기") : t("메시지를 입력해주세요")}
           maxLength={2000} disabled={loading || !persona} />
         <button type="submit" className="chat-send" disabled={loading || stopping || (!isGroup && busy) || !input.trim() || !persona} aria-label={busy && isGroup ? t("끼어들어 보내기") : t("보내기")}>↑</button>

@@ -14,6 +14,7 @@ import TodayFriends from "../components/TodayFriends";
 import RevealList from "../components/RevealList";
 import LoginSheet from "../components/LoginSheet";
 import { useT } from "../components/LangProvider";
+import HomeConversation from "../components/HomeConversation";
 import HomeBalanceGame from "../components/HomeBalanceGame";
 import { YEAR_END_PATH, YEAR_END_TITLE } from "../lib/year-end";
 import seasonalStyles from "./year-end/year-end.module.css";
@@ -25,12 +26,6 @@ const HERO_SEEDS = [
   { uuid: "hero-poet", sex: "여자", age: 27 },
   { uuid: "hero-welder", sex: "남자", age: 34 },
   { uuid: "hero-gukak", sex: "여자", age: 45 },
-];
-
-// 컨셉 스트립 메시지 (방문할 때마다 번갈아 노출)
-const HERO_MESSAGES: [string, string][] = [
-  ["제주의 해녀부터 여든의 시인까지 — {b}이 기다리고 있어요", "평소엔 만나기 어려운 100만 명의 이웃"],
-  ["스무 살의 고민부터 일흔의 지혜까지 — {b}가 여기선 어렵지 않아요", "다른 세대와의 대화"],
 ];
 
 // 히어로 CTA 위 "누굴 만날지 모르는" 미스터리 얼굴 (고정 시드)
@@ -51,21 +46,18 @@ const CONCERNS = ["일·직장", "연애·썸", "가족", "친구·관계", "돈
 
 type Popular = Card & { chats: number };
 
-export default function HomeClient({ initialFeatured, initialPopular, showYearEnd }: { initialFeatured: Card[] | null; initialPopular: Popular[] | null; showYearEnd: boolean }) {
+export default function HomeClient({ initialFeatured, initialPopular, showYearEnd, initialDay }: { initialDay: number; initialFeatured: Card[] | null; initialPopular: Popular[] | null; showYearEnd: boolean }) {
   const { t } = useT();
   const router = useRouter();
   const [featured, setFeatured] = useState<Card[] | null>(initialFeatured);
   const [popular, setPopular] = useState<Popular[]>(initialPopular ?? []);
   const [randomLoading, setRandomLoading] = useState(false);
-  const [heroIdx, setHeroIdx] = useState(0);
   const [showLogin, setShowLogin] = useState(false);
 
   useEffect(() => {
     // 서버 렌더에서 못 받았을 때만 브라우저에서 다시 받는다
     if (!initialFeatured) apiGet<Card[]>("/personas/featured").then(setFeatured).catch(() => setFeatured([]));
     if (!initialPopular) apiGet<Popular[]>("/personas/popular").then(setPopular).catch(() => {});
-    // 방문마다 다른 컨셉 문구 (hydration mismatch 방지를 위해 mount 후 선택)
-    setHeroIdx(Math.floor(Math.random() * HERO_MESSAGES.length));
   }, []);
 
   const meetRandom = async () => {
@@ -80,7 +72,7 @@ export default function HomeClient({ initialFeatured, initialPopular, showYearEn
 
   return (
     <main className="page company-home">
-      <header className="company-home-reveal" data-testid="company-home-reveal" style={{ marginBottom: 28 }}>
+      <header className="company-home-reveal" data-testid="company-home-reveal" style={{ marginBottom: 16 }}>
         <div className="company-home-heading">
           <h1 className="dot-title" style={{ color: "var(--coral)", margin: 0, display: "flex", alignItems: "center", gap: 9 }}>
             <svg width="26" height="26" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden style={{ flexShrink: 0 }}>
@@ -106,19 +98,15 @@ export default function HomeClient({ initialFeatured, initialPopular, showYearEn
             {t("서비스 소개 →")}
           </Link>
         </div>
-        <div className="hero-strip">
-          <i aria-hidden />
-          <span>{t(HERO_MESSAGES[heroIdx][0], { b: "\u0000" }).split("\u0000").map((part, i) => i === 0 ? part : <b key={i}>{t(HERO_MESSAGES[heroIdx][1])}{part}</b>)}</span>
-        </div>
       </header>
 
+      <HomeConversation neighbor={featured?.[0]} initialDay={initialDay} onLoginRequired={() => setShowLogin(true)} />
       {showYearEnd && (
         <Link href={YEAR_END_PATH} hrefLang="ko" className={seasonalStyles.banner}>
           <span><strong>{t(YEAR_END_TITLE)}</strong><small>{t("올해 마음에 남은 이야기 하나, 같이 꺼내볼까요?")}</small></span>
           <span aria-hidden="true">→</span>
         </Link>
       )}
-      <HomeBalanceGame featured={featured} onLoginRequired={() => setShowLogin(true)} />
 
       {/* 가상 연애 추천: 기존 홈 등장 모션과 LoginSheet를 유지한다. */}
       <section className="dating-hero company-home-reveal company-home-delay-2" data-testid="company-home-reveal" aria-label={t("가상 연애")}>
@@ -163,6 +151,7 @@ export default function HomeClient({ initialFeatured, initialPopular, showYearEn
       </div>
 
       <TodayFriends />
+      <HomeBalanceGame featured={featured} onLoginRequired={() => setShowLogin(true)} />
       {showLogin && <LoginSheet onClose={() => setShowLogin(false)} />}
 
       <h2 className="dot-title">{t("오늘의 이웃")}</h2>
