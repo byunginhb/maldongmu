@@ -1,0 +1,44 @@
+.setup, .game { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.setup .role { text-align: left; padding: 14px 16px; }
+.role b { display: block; font-size: 16px; margin-bottom: 3px; }
+.setup > small { text-align: center; margin: 5px 0; }
+.top, .tools, .answers, .compose { display: flex; align-items: center; gap: 8px; }
+.top { font-size: 13px; flex-wrap: wrap; }
+.top b { color: var(--green); }
+.top button, .tools .guess { margin-left: auto; }
+.log {
+  flex: 1 1 auto;
+  min-height: 104px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--cream);
+  border-radius: 14px;
+  padding: 14px 12px;
+  scrollbar-width: thin;
+}
+.setup .log { flex: none; margin: 4px 0 8px; }
+.game { height: min(640px, 88dvh - 95px); }
+.them, .me { display: flex; align-items: flex-end; gap: 7px; }
+.log > div + div { margin-top: 10px; }
+.me { justify-content: flex-end; }
+.log span:last-child { padding: 8px 12px; line-height: 1.55; max-width: 80%; border-radius: 16px; background: var(--paper); }
+.me span:last-child { background: var(--coral-deep); color: white; }
+.pairs, .names, .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.game .names, .game .list { max-height: 30dvh; overflow: auto; overscroll-behavior: contain; padding: 3px; }
+.game .list { grid-template-columns: 1fr; }
+.game .list button { text-align: left; }
+.setup .quiet, .game .quiet { font-size: 13px; color: #715845; padding: 4px; border: none; background: none; }
+.game .ask { min-height: 44px; padding: 6px 2px; display: flex; justify-content: space-between; align-items: center; gap: 6px; text-align: left; font-size: 14px; border: none; border-bottom: 1px dashed var(--line); border-radius: 0; }
+.game .ask span { color: var(--green); }
+.game .guess { font-size: 14px; background: var(--sand); font-weight: 600; }
+.answers button { flex: 1; padding: 8px 4px; }
+.compose input { min-width: 0; flex: 1; height: 44px; border: 1px solid var(--line); border-radius: 22px; padding: 0 14px; color: var(--brown); background: var(--cream); font: inherit; font-size: 16px; }
+.compose input:focus { outline: 2px solid var(--brown-soft); }
+.game .send { background: var(--coral-deep); color: white; border: none; }
+.compose .send { border-radius: 50%; width: 44px; font-size: 21px; padding: 0; }
+.compose .send:disabled { opacity: .45; cursor: default; }
+@media (max-height: 640px) {
+  .game { height: auto; gap: 4px; }
+  .game .log { flex: none; height: max(112px, 88dvh - 375px); }
+  .game .ask + .ask[data-more="true"] { display: none; }
+}

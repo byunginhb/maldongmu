@@ -50,7 +50,7 @@ export default function AboutPage() {
             <li><b>AI 친구와 일상 수다</b> — 심심할 때, 외로울 때 부담 없이 말을 걸어보세요. <Link href="/search" style={link}>이웃 찾기</Link>에서 지역·나이·직업으로 대화 상대를 고를 수 있어요.</li>
             <li><b>가상 연애</b> — 성별과 나이대만 고르면 소개팅이 시작돼요. 말 한마디에 호감도가 움직이는 <Link href="/dating" style={link}>AI 연애 시뮬레이션</Link>이에요.</li>
             <li><b>셋이서 수다</b> — 홈의 오늘의 친구 둘과 나까지, 셋이 함께 이야기해요.</li>
-            <li><Link href="/#take-a-break" style={link}>마음 우체통과 스무고개</Link> — 오늘 마음에 어울리는 편지를 읽거나 스무 번 안에 동물을 맞혀보세요.</li>
+            <li><Link href="/#take-a-break" style={link}>마음 우체통과 스무고개</Link> — 오늘 마음에 어울리는 편지를 읽거나 말동무와 번갈아 스무고개 문제를 내보세요.</li>
             <li><b>욕쟁이 할매</b> — 지역마다 사투리가 다른 <Link href="/grannies" style={link}>우리 동네 할매</Link>와 한바탕 수다.</li>
             <li><b>만나보고 싶던 사람들</b> — 판사, 소방관, 해녀처럼 <Link href="/meet" style={link}>평소엔 만나기 어려운 직업</Link>의 이웃.</li>
           </ul>

@@ -14,7 +14,7 @@ function load(module, localStorage) {
   return sandbox.exports;
 }
 const { datingScore } = load('dating-score');
-const { limit, animals, clues, round } = load('twenty-questions');
+const { limit, decks, nextPrompt, progress, matches, pickAnswer, parsePrompt } = load('twenty-questions');
 const { translate } = load('i18n');
 function exchange(text, id = 'x') {
   return [{ role: 'user', content: text }, { id, role: 'assistant', content: 'reply' }];
@@ -43,34 +43,85 @@ test('saved judgements including zero take priority on replay and subsequent est
   assert.equal(result.note, 'server');
   assert.equal(result.estimated, false);
 });
-test('all animals can be identified with offered questions, and finish with a guess', () => {
-  for (const answer of Object.keys(animals)) {
-    const moves = [];
-    let state = round(answer, moves);
-    while (state.candidates.length > 1) {
-      assert.ok(state.options.length && !state.done, answer);
-      const previous = state.candidates.length;
-      moves.push({clue: state.options[0]});
-      state = round(answer, moves);
-      assert.ok(state.candidates.includes(answer) && state.candidates.length < previous);
-      assert.ok(!state.options.includes(moves.at(-1).clue));
+test('both roles can solve all 78 words from the answers alone', () => {
+  assert.equal(Object.values(decks).reduce((n,deck) => n + Object.keys(deck.words).length,0),78);
+  for (const [theme,deck] of Object.entries(decks)) {
+    for (const [word, traits] of Object.entries(deck.words)) {
+      for (const trait of traits) assert.ok(deck.questions[trait], trait);
+      const turns = [];
+      while (!progress(deck,turns).done) {
+        const prompt = nextPrompt(deck,turns);
+        const before = progress(deck,turns);
+        assert.ok(before.remaining.includes(word));
+        if ('clue' in prompt) assert.ok(before.options.includes(prompt.clue));
+        else assert.equal(prompt.guess,word);
+        turns.push({prompt,yes:matches(deck,word,prompt)});
+        if ('clue' in prompt) assert.ok(progress(deck,turns).remaining.length < before.remaining.length);
+      }
+      assert.ok(progress(deck,turns).won && turns.length <= limit,theme+word);
+      assert.equal(nextPrompt(deck,turns),undefined);
+      assert.notEqual(pickAnswer(deck,word),word);
     }
-    assert.ok(moves.length < limit);
-    assert.equal(round(answer, [...moves, {guess:answer}]).won, true);
   }
 });
-test('wrong guesses also cost one turn and cannot be repeated, last turn wins or loses', () => {
-  const [answer, ...others] = Object.keys(animals);
-  const moves = others.slice(0,limit-1).map(guess => ({guess}));
-  const state = round(answer,moves);
-  assert.equal(state.done,false);
-  assert.equal(state.candidates.includes(others[0]),false);
-  assert.equal(round(answer,[...moves,{guess:answer}]).won,true);
-  const loss = round(answer,[...moves,{guess:others.at(-1)}]);
-  assert.ok(loss.done && !loss.won);
+
+test('yes and no partition candidates, skips retire a clue without excluding a word', () => {
+  for (const deck of Object.values(decks)) {
+    const prompt = nextPrompt(deck,[]);
+    const skip = [{prompt,yes:null}];
+    assert.equal(progress(deck,skip).remaining.length,Object.keys(deck.words).length);
+    assert.notDeepEqual(nextPrompt(deck,skip),prompt);
+    const positive = progress(deck,[{prompt,yes:true}]);
+    const negative = progress(deck,[{prompt,yes:false}]);
+    assert.ok(positive.remaining.length && negative.remaining.length);
+    assert.equal(positive.remaining.length + negative.remaining.length, Object.keys(deck.words).length);
+    assert.ok(positive.remaining.every(word=>!negative.remaining.includes(word)));
+    assert.notDeepEqual(positive.options,negative.options);
+    const rejected = [{prompt,yes:true}];
+    while (!('guess' in nextPrompt(deck,rejected))) rejected.push({prompt:nextPrompt(deck,rejected),yes:true});
+    const guess = nextPrompt(deck,rejected);
+    rejected.push({prompt:guess,yes:false});
+    assert.equal(progress(deck,rejected).won,false);
+    assert.equal(progress(deck,rejected).done,true);
+  }
 });
-test('questions and animal names have English and Japanese labels', () => {
-  for (const text of [...Object.keys(animals), ...Object.values(clues)]) {
-    for (const lang of ['en','ja']) assert.doesNotMatch(translate(lang,text), /[가-힣]/);
+
+test('a guess uses one turn and the last turn can win or lose', () => {
+  const deck = decks.동물;
+  const names = Object.keys(deck.words);
+  const turns = names.slice(0,19).map(guess=>({ prompt:{guess},yes:false }));
+  const last = nextPrompt(deck,turns);
+  assert.equal(last.guess,names[19]);
+  for (const yes of [false,true]) {
+    const all = [...turns,{prompt:last,yes}];
+    assert.equal(nextPrompt(deck,all),undefined);
+    assert.equal(progress(deck,all).won,yes);
+    assert.equal(progress(deck,all).done,true);
+  }
+});
+
+test('typed questions and guesses support all localizations, aliases and safe failures', () => {
+  for (const deck of Object.values(decks)) {
+    for (const lang of ['ko','en','ja']) {
+      const t = text => translate(lang,text);
+      for (const [clue, question] of Object.entries(deck.questions)) {
+        if (lang !== 'ko') assert.doesNotMatch(t(question),/[가-힣]/);
+        assert.equal(parsePrompt(deck,t(question),t)?.clue,clue,question);
+      }
+      for (const word of Object.keys(deck.words)) {
+        if (lang !== 'ko') assert.doesNotMatch(t(word),/[가-힣]/);
+        assert.equal(parsePrompt(deck,t(word),t)?.guess,word);
+      }
+    }
+  }
+  const ko = key=>key;
+  assert.equal(parsePrompt(decks.동물,'날 수 있어요?',ko).clue,'flight');
+  assert.equal(parsePrompt(decks.물건,'휴대폰인가요?',ko).guess,'스마트폰');
+  assert.equal(parsePrompt(decks.음식,'정답은 사과!',ko).guess,'사과');
+  assert.equal(parsePrompt(decks.동물,'혹시 정답이 고양이야?',ko).guess,'고양이');
+  assert.equal(parsePrompt(decks.동물,'Is it a cat?',key=>translate('en',key)).guess,'고양이');
+  assert.equal(parsePrompt(decks.장소,'야외인가요?',ko).clue,'outside');
+  for (const text of ['어렵네요','전기가 필요 없나요?', 'constructor','__proto__','']) {
+    assert.equal(parsePrompt(decks.물건,text,ko),undefined);
   }
 });

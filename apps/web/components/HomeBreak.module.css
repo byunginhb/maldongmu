@@ -1,5 +1,5 @@
 .wrap { margin: 0 0 26px; scroll-margin-top: 18px; }
-.doors, .grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 12px; }
+.doors { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 12px; }
 .wrap button {
   min-height: 44px;
   color: inherit;
@@ -21,7 +21,7 @@
 .dialog { color: var(--brown); width: min(440px, calc(100% - 28px)); background: var(--paper); border-radius: 20px; padding: 0; border: none; max-height: 88dvh; overscroll-behavior: contain; }
 .dialog::backdrop { background: rgba(50,32,17,.45); }
 .inner { padding: 14px 20px 22px; word-break: keep-all; overflow-wrap: anywhere; }
-.inner header, .choice, .status { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.inner header, .choice { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .inner header button { font-size: 26px; border: none; padding: 0; width: 44px; }
 .inner p { margin: 10px 0 18px; }
 .choice { width: 100%; margin-top: 8px; text-align: left; }
@@ -32,10 +32,3 @@
 .inner .primary { width: 100%; margin: 16px 0 8px; background: var(--brown); color: var(--paper); font-weight: 650; }
 .inner .back { width: 100%; margin-top: 8px; border: none; color: #715845; }
 .inner button:disabled { opacity: .6; cursor: wait; }
-.grid { grid-template-columns: repeat(3,minmax(0,1fr)); max-height: 36dvh; overflow-y: auto; gap: 6px; }
-.grid button { padding: 6px; font-size: 14px; }
-.status { flex-wrap: wrap; background: #eef2e6; border-radius: 12px; padding: 12px; margin: 10px 0 16px; }
-.status div { width: 100%; }
-.status strong { color: var(--green); margin-left: 4px; }
-.inner details { font-size: 14px; }
-.inner summary { cursor: pointer; padding: 12px 0; }

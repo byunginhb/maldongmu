@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiPost, LoginRequiredError } from "../lib/api";
 import { saveOnboardingDraft } from "../lib/onboarding-draft";
-import { animals, clues, limit, round, type Move } from "../lib/twenty-questions";
+import TwentyQuestions from "./TwentyQuestions";
 import { useT } from "./LangProvider";
 import styles from "./HomeBreak.module.css";
 
@@ -75,52 +75,6 @@ function Mailbox({ onLogin }: { onLogin: () => void }) {
   </>;
 }
 
-function pickAnimal(previous?: string) {
-  const choices = Object.keys(animals).filter(name => name !== previous);
-  return choices[Math.floor(Math.random() * choices.length)];
-}
-
-function TwentyQuestions() {
-  const { t } = useT();
-  const [answer, setAnswer] = useState(() => pickAnimal());
-  const [moves, setMoves] = useState<Move[]>([]);
-  const [guessing, setGuessing] = useState(false);
-  const { candidates, options, history, won, done } = round(answer, moves);
-  const guess = guessing || candidates.length === 1;
-  const last = history.at(-1);
-  const play = (move: Move) => {
-    setMoves([...moves, move]);
-    setGuessing(false);
-  };
-  return <>
-    <div className={styles.status} role="status">
-      <b>{moves.length} / {limit}</b>
-      <span>{t("남은 동물 {count}마리", { count: candidates.length })}</span>
-      {last && <div>{t(last.text)} <strong>{t(last.yes ? "네!" : "아니요")}</strong></div>}
-    </div>
-    {done ? <>
-      <h3>{t(won ? "정답은 {animal}! {turns}번 만에 맞혔어요." : "정답은 {animal}! 다음에 또 만나요.", { animal: t(answer), turns: moves.length })}</h3>
-      <button className={styles.primary} onClick={() => { setAnswer(pickAnimal(answer)); setMoves([]); }}>{t("한 판 더")}</button>
-    </> : <>
-      {!last && <p>{t("제가 떠올린 동물을 맞혀보세요. 질문과 추측을 합쳐 스무 번까지 도전할 수 있어요.")}</p>}
-      {guess ? <>
-        <h3>{t("어떤 동물일까요?")}</h3>
-        <div key={moves.length} className={styles.grid}>
-          {candidates.map(name => <button key={name} onClick={() => play({ guess: name })}>{t(name)}</button>)}
-        </div>
-        {options.length > 0 && <button className={styles.back} onClick={() => setGuessing(false)}>{t("질문으로 돌아가기")}</button>}
-      </> : <>
-        {options.slice(0, 4).map(key => <button key={key} className={styles.choice} onClick={() => play({ clue: key })}>{t(clues[key])} <span>→</span></button>)}
-        <button className={styles.primary} onClick={() => setGuessing(true)}>{t("정답 맞히기")}</button>
-      </>}
-    </>}
-    {history.length > 1 && <details>
-      <summary>{t("지난 단서 보기")}</summary>
-      {history.map(({ text, yes }) => <div key={text}>{t(text)} · {t(yes ? "네!" : "아니요")}</div>)}
-    </details>}
-  </>;
-}
-
 export default function HomeBreak({ onLoginRequired }: { onLoginRequired: () => void }) {
   const { t } = useT();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -146,10 +100,10 @@ export default function HomeBreak({ onLoginRequired }: { onLoginRequired: () => 
       </button>
       <button onClick={() => setView("스무고개")}>
         <svg aria-hidden viewBox="0 0 32 26" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M2 18V2l8 5h12l8-5v16l-6 6H8Z" />
-          <path d="M8 13v3m16-3v3" /><path stroke="var(--green)" strokeWidth="3" d="M12 10V8h8v5h-4v3m0 2v2" />
+          <path d="M2 2h21v15H12l-5 4v-4H2z" />
+          <path stroke="var(--green)" d="M9 8V6h6v4h-3v2m0 1v2M25 9h5v12h-3v3l-5-3h-7v-2" />
         </svg>
-        <b>{t("스무고개")}</b><small>{t("어떤 동물일까요?")}</small>
+        <b>{t("스무고개")}</b><small>{t("누가 문제를 낼까요?")}</small>
       </button>
     </div>
     {view && <dialog ref={dialog} className={styles.dialog} aria-labelledby="break-title"
