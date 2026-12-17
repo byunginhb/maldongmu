@@ -82,7 +82,10 @@ test('yes and no partition candidates, skips retire a clue without excluding a w
     const guess = nextPrompt(deck,rejected);
     rejected.push({prompt:guess,yes:false});
     assert.equal(progress(deck,rejected).won,false);
-    assert.equal(progress(deck,rejected).done,true);
+    assert.equal(progress(deck,rejected).done,false);
+    assert.equal(progress(deck,rejected).remaining.length,0);
+    assert.ok(nextPrompt(deck,rejected));
+    assert.notDeepEqual(nextPrompt(deck,rejected),guess);
   }
 });
 
@@ -123,5 +126,64 @@ test('typed questions and guesses support all localizations, aliases and safe fa
   assert.equal(parsePrompt(decks.장소,'야외인가요?',ko).clue,'outside');
   for (const text of ['어렵네요','전기가 필요 없나요?', 'constructor','__proto__','']) {
     assert.equal(parsePrompt(decks.물건,text,ko),undefined);
+  }
+});
+
+test('rejecting scissors on turn eight keeps the game open with twelve turns left', () => {
+  const deck = decks.물건;
+  const turns = [];
+  for (let i = 0; i < 8; i++) turns.push({ prompt: nextPrompt(deck, turns), yes: false });
+  assert.equal(turns[7].prompt.guess, '가위');
+  const state = progress(deck, turns);
+  assert.equal(state.remaining.length, 0);
+  assert.equal(state.done, false);
+  assert.equal(limit - turns.length, 12);
+  const ninth = nextPrompt(deck, turns);
+  assert.ok(ninth && ninth.guess !== '가위');
+  turns[7].yes = true;
+  assert.ok(progress(deck, turns).won);
+  assert.equal(nextPrompt(deck, turns), undefined);
+});
+
+test('every topic offers 20 distinct turns even for contradictory or unknown answers', () => {
+  for (const deck of Object.values(decks)) {
+    const words = { ...deck.words, ...deck.extraGuesses };
+    assert.ok(Object.keys(words).length >= limit);
+    for (const [word, traits] of Object.entries(deck.extraGuesses)) {
+      assert.ok(!deck.words[word]);
+      for (const trait of traits) assert.ok(deck.questions[trait]);
+      for (const lang of ['en','ja']) assert.doesNotMatch(translate(lang,word),/[가-힣]/);
+    }
+    for (const answers of [[false], [true], [null], [true,false,null], [false,true]]) {
+      const turns = [];
+      const seen = new Set();
+      for (let i = 0; i < limit; i++) {
+        assert.equal(progress(deck, turns).done, false);
+        const prompt = nextPrompt(deck, turns);
+        const label = 'guess' in prompt ? prompt.guess : deck.questions[prompt.clue];
+        assert.ok(label && !seen.has(label), label);
+        seen.add(label);
+        if (i === limit - 1) assert.ok(prompt.guess);
+        turns.push({ prompt, yes: 'guess' in prompt ? false : answers[i % answers.length] });
+      }
+      assert.equal(progress(deck, turns).done, true);
+      assert.equal(progress(deck, turns).won, false);
+      assert.equal(nextPrompt(deck, turns), undefined);
+      turns.at(-1).yes = true;
+      assert.equal(progress(deck, turns).won, true);
+    }
+  }
+});
+
+test('additional words are reachable by answering the follow-up questions honestly', () => {
+  for (const deck of Object.values(decks)) {
+    for (const [word, traits] of Object.entries(deck.extraGuesses)) {
+      const turns = [];
+      while (!progress(deck,turns).done) {
+        const prompt = nextPrompt(deck,turns);
+        turns.push({ prompt, yes: 'guess' in prompt ? prompt.guess === word : traits.includes(prompt.clue) });
+      }
+      assert.ok(progress(deck,turns).won, word);
+    }
   }
 });

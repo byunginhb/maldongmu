@@ -4,6 +4,7 @@ export const limit = 20;
 interface Deck {
   questions: Record<string, string>;
   words: Record<string, string[]>;
+  extraGuesses: Record<string, string[]>;
 }
 
 export const decks: Record<string, Deck> = {
@@ -35,6 +36,8 @@ export const decks: Record<string, Deck> = {
       pet: "집에서 반려동물로 흔히 키우나요?",
       big: "다 자라면 보통 사람보다 무거운가요?",
       feline: "고양잇과인가요?",
+      tentacle: "긴 촉수가 있나요?",
+      crawl: "땅에 붙어서 기어 다니나요?",
     },
     words: {
       강아지: ["legs", "mammal", "pet"],
@@ -62,6 +65,16 @@ export const decks: Record<string, Deck> = {
       나비: ["wings", "flight"],
       꿀벌: ["wings", "flight", "honey", "stripes"],
     },
+    extraGuesses: {
+      달팽이: ["crawl", "shell"],
+      지렁이: ["crawl"],
+      해파리: ["water", "tentacle"],
+      오징어: ["water", "tentacle", "arms"],
+      박쥐: ["flight", "mammal", "wings"],
+      햄스터: ["mammal", "legs", "pet"],
+      말: ["mammal", "legs", "big", "hooves"],
+      상어: ["water", "scales", "big"],
+    },
   },
   음식: {
     questions: {
@@ -83,6 +96,8 @@ export const decks: Record<string, Deck> = {
       candle: "생일에 초를 꽂기도 하나요?",
       drink: "마시는 건가요?",
       red: "주로 빨간색인가요?",
+      roast: "불이나 오븐에 구워 먹나요?",
+      veg: "채소가 주재료인가요?",
     },
     words: {
       사과: ["fruit", "sweet", "hand", "red"],
@@ -104,6 +119,16 @@ export const decks: Record<string, Deck> = {
       딸기우유: ["drink", "sweet"],
       아메리카노: ["drink"],
     },
+    extraGuesses: {
+      샐러드: ["veg"],
+      김치: ["spicy", "red", "veg"],
+      두부: [],
+      군고구마: ["sweet", "hot", "hand", "roast"],
+      만두: ["hot"],
+      초밥: ["rice"],
+      햄버거: ["bread", "hot", "hand"],
+      삼겹살: ["hot", "roast"],
+    },
   },
   물건: {
     questions: {
@@ -124,6 +149,8 @@ export const decks: Record<string, Deck> = {
       teeth: "이를 닦는 데 쓰나요?",
       cut: "무언가를 자를 때 쓰나요?",
       picture: "사진을 찍을 수 있나요?",
+      bed: "잘 때 쓰는 물건인가요?",
+      fabric: "주로 천으로 만들어졌나요?",
     },
     words: {
       스마트폰: ["power", "screen", "carry", "sound", "picture"],
@@ -145,6 +172,16 @@ export const decks: Record<string, Deck> = {
       가위: ["cut"],
       선풍기: ["power"],
     },
+    extraGuesses: {
+      베개: ["bed", "fabric"],
+      거울: [],
+      수건: ["fabric"],
+      알람시계: ["power", "time"],
+      가방: ["carry", "fabric"],
+      열쇠: ["carry"],
+      컵: ["kitchen", "water"],
+      소파: ["sit", "fabric"],
+    },
   },
   장소: {
     questions: {
@@ -165,6 +202,8 @@ export const decks: Record<string, Deck> = {
       rides: "놀이기구를 타나요?",
       trees: "나무 사이로 산책하기 좋은 곳인가요?",
       money: "돈을 맡기거나 찾으러 가나요?",
+      sleep: "하룻밤 묵을 수 있나요?",
+      exercise: "주로 운동하러 가나요?",
     },
     words: {
       공원: ["outside", "trees"],
@@ -186,6 +225,16 @@ export const decks: Record<string, Deck> = {
       시장: ["buy", "outside"],
       은행: ["money"],
     },
+    extraGuesses: {
+      호텔: ["sleep"],
+      헬스장: ["exercise"],
+      미용실: [],
+      캠핑장: ["sleep", "outside", "trees"],
+      운동장: ["outside", "exercise"],
+      박물관: ["learn", "ticket"],
+      편의점: ["buy"],
+      빵집: ["buy", "food"],
+    },
   },
 };
 
@@ -201,21 +250,44 @@ export function matches(deck: Deck, word: string, prompt: Prompt) {
 export function progress(deck: Deck, turns: Turn[]) {
   const remaining = Object.keys(deck.words).filter(word =>
     turns.every(({ prompt, yes }) => yes === null || matches(deck, word, prompt) === yes));
-  const asked = new Set(turns.map(({ prompt }) => "clue" in prompt ? prompt.clue : ""));
   const won = turns.some(t => "guess" in t.prompt && t.yes === true);
-  // Prioritize questions which split the remaining answers close to half.
-  const options = Object.keys(deck.questions).filter(key => !asked.has(key)).map(key => {
-    const count = remaining.filter(name => deck.words[name].includes(key)).length;
-    return { key, split: Math.min(count, remaining.length - count) };
+  const options = splitQuestions(deck.questions, deck.words, remaining, turns);
+  return { remaining, options, won, done: won || turns.length >= limit };
+}
+
+function splitQuestions(questions: Deck["questions"], words: Deck["words"], candidates: string[], turns: Turn[]) {
+  const asked = new Set(turns.flatMap(({ prompt }) => "clue" in prompt ? [prompt.clue] : []));
+  return Object.keys(questions).filter(key => !asked.has(key)).map(key => {
+    const count = candidates.filter(name => words[name].includes(key)).length;
+    return { key, split: Math.min(count, candidates.length - count) };
   }).filter(o => o.split > 0).sort((a, b) => b.split - a.split).map(o => o.key);
-  return { remaining, options, won, done: won || turns.length >= limit || remaining.length === 0 };
 }
 
 export function nextPrompt(deck: Deck, turns: Turn[]): Prompt | undefined {
   const { remaining, options, done } = progress(deck, turns);
   if (done) return;
-  if (options.length && turns.length < limit - 1) return { clue: options[0] };
-  return { guess: remaining[0] };
+  const lastTurn = turns.length === limit - 1;
+  if (remaining.length) {
+    if (options.length && !lastTurn) return { clue: options[0] };
+    return { guess: remaining[0] };
+  }
+
+  // A player can choose any word or interpret a clue differently. Consider
+  // more words and relax uncertain clues, but never repeat a rejected guess.
+  const words = { ...deck.words, ...deck.extraGuesses };
+  const rejected = new Set(turns.flatMap(({ prompt }) => "guess" in prompt ? [prompt.guess] : []));
+  const ranked = Object.keys(words).filter(word => !rejected.has(word)).map(word => ({
+    word,
+    misses: turns.filter(({ prompt, yes }) =>
+      "clue" in prompt && yes !== null && words[word].includes(prompt.clue) !== yes).length,
+  })).sort((a, b) => a.misses - b.misses);
+  const best = ranked[0];
+  if (!lastTurn) {
+    const pool = ranked.filter(r => r.misses === best.misses).map(r => r.word);
+    const [clue] = splitQuestions(deck.questions, words, pool, turns);
+    if (clue) return { clue };
+  }
+  return { guess: best.word };
 }
 
 export function pickAnswer(deck: Deck, previous?: string) {

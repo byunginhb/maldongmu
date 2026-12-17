@@ -86,6 +86,11 @@ export default function TwentyQuestions() {
       lines.push({ mine: false, text: t("아, ‘{word}’! 거기까지는 생각 못 했어요. 한 수 배웠네요.", { word: reveal }) });
     }
   } else if (next) {
+    if (turns.length === limit - 1) {
+      lines.push({ mine: false, text: t("이제 마지막 추측이에요!") });
+    } else if (!remaining.length && turns.length && progress(deck, turns.slice(0, -1)).remaining.length) {
+      lines.push({ mine: false, text: t("다시 생각해 볼게요. 아직 {count}번 남았어요!", { count: limit - turns.length }) });
+    }
     lines.push({ mine: false, text: promptText(next) });
   }
 
