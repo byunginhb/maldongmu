@@ -51,14 +51,11 @@ export function questionFromParam(value: string | null, lang: Lang) {
   return value && /^(0|[1-9]\d?)$/.test(value) ? questions[Number(value)]?.[lang] ?? "" : "";
 }
 
-export function replyIdeas(turns: number, dating: boolean, day: number, lang: Lang, t: (key: string) => string) {
-  if (!turns) return (dating
+// Opening lines only. Canned follow-ups cannot follow what the neighbor just said, so none are offered after the first message.
+export function starterIdeas(dating: boolean, t: (key: string) => string) {
+  return (dating
     ? ["저도 방금 왔어요. 오면서 무슨 생각 했어요?", "우리 좀 긴장한 것 같죠? 편하게 얘기해요."]
     : ["여기서 오래 사셨어요? 동네 자랑 좀 해주세요.", "요즘 푹 빠져 있는 게 있어요?"]).map(t);
-  const ideas = dating
-    ? ["어떤 순간에 상대에게 마음이 가요?", "저한테 궁금한 거 하나만 물어볼래요?", "다음에 만나면 같이 뭘 해볼까요?", "지금 제 첫인상과 달라진 게 있어요?"]
-    : ["그 얘기 조금만 더 들려주세요.", "비슷한 경험이 있었어요?", "그때 어떤 마음이었는지 궁금해요.", "이번엔 저한테도 하나 물어봐 주세요."];
-  return [t(ideas[(turns - 1) % ideas.length]), questions[questionIndex(day, (turns - 1) * 5)][lang]];
 }
 
 // Do not offer the question just sent when the user comes straight back to Home.

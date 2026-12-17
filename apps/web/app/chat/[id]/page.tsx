@@ -367,8 +367,8 @@ function ChatRoom({ id }: { id: string }) {
           note={(affection.estimated ? t("대화 기준 추정") + " · " : "") + t(affection.note)}
           onShare={affection.estimated ? undefined : share} />
       )}
-      {persona && (!isGroup || !userMessages.length) && !loading && !busy && !input && !error && msgs.at(-1)?.role === "assistant" && (
-        <ChatIdeas group={isGroup} turns={userMessages.length} dating={isDating} lastSent={userMessages.at(-1)?.content}
+      {persona && !userMessages.length && !loading && !busy && !input && !error && msgs.at(-1)?.role === "assistant" && (
+        <ChatIdeas group={isGroup} dating={isDating}
           onChoose={(draft) => {
             draftSource.current = "idea";
             originalDraft.current = draft;

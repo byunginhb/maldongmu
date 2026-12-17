@@ -14,7 +14,7 @@ function load(module, localStorage) {
   return sandbox.exports;
 }
 const { translate } = load('i18n');
-const { questions, questionIndex, kstDay, questionFromParam, homeRoom, replyIdeas } = load('conversation-topics');
+const { questions, questionIndex, kstDay, questionFromParam, homeRoom, starterIdeas } = load('conversation-topics');
 
 test('KST midnight advances the question, including the year boundary', () => {
   const midnight = Date.parse('2027-01-01T00:00:00+09:00');
@@ -46,19 +46,23 @@ test('only real conversations on this account qualify, including dates and group
   assert.equal(homeRoom([empty]), undefined);
 });
 
-test('chat ideas are localized, short, and distinct for a first date and a regular chat', () => {
+test('opening ideas are localized, short, and distinct for a first date and a regular chat', () => {
   for (const lang of ['ko','en','ja']) {
     const t = key => translate(lang, key);
-    for (let turn=0; turn<6; turn++) {
-      const regular = replyIdeas(turn, false, 100, lang, t);
-      const dating = replyIdeas(turn, true, 100, lang, t);
-      assert.notEqual(regular[0], dating[0]);
-      for (const text of [...regular,...dating]) {
-        assert(text.length && text.length < 150);
-        if (lang !== 'ko') assert.doesNotMatch(text, /[가-힣]/);
-      }
+    const regular = starterIdeas(false, t);
+    const dating = starterIdeas(true, t);
+    assert.notEqual(regular[0], dating[0]);
+    for (const text of [...regular,...dating]) {
+      assert(text.length && text.length < 150);
+      if (lang !== 'ko') assert.doesNotMatch(text, /[가-힣]/);
     }
   }
+});
+
+test('ideas are offered only before the first message', () => {
+  const read = file => fs.readFileSync(path.resolve(__dirname, file), 'utf8');
+  assert.match(read('../app/chat/[id]/page.tsx'), /persona && !userMessages\.length && [^\n]*\n\s*<ChatIdeas /);
+  assert.doesNotMatch(read('../components/ChatIdeas.tsx'), /questions|kstDay/);
 });
 
 test('time milestones require interaction, pause in background, cap idle time, and fire once', () => {
