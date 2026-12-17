@@ -1,6 +1,6 @@
 export const ONBOARDING_TTL_MS = 5 * 60 * 1000;
 export const ONBOARDING_MAX_LENGTH = 2000;
-const PREFIX = "mdm_onboarding_v1:";
+const PREFIX = "mdm_letter_v1:";
 
 type DraftStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 type Draft = { text: string; expiresAt: number };

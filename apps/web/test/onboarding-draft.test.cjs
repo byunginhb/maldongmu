@@ -109,7 +109,7 @@ test('fails closed when a readable persistent draft cannot be deleted or overwri
 test('malformed and invalid stored values are discarded', () => {
   for (const raw of ['{', 'null', '"Hello"', JSON.stringify({ text: ' ', expiresAt: 200 }), JSON.stringify({ text: 'x'.repeat(2001), expiresAt: 200 })]) {
     const target = storage();
-    target.data.set('mdm_onboarding_v1:a', raw);
+    target.data.set('mdm_letter_v1:a', raw);
     assert.equal(createOnboardingDraftStore(() => target, () => 100).take('a'), '');
     assert.equal(target.data.size, 0);
   }

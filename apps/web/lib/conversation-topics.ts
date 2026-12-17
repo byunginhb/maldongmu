@@ -1,6 +1,6 @@
 import type { Lang } from "./i18n";
 
-// Keep indices stable. Bookmarks store only a question number, a room ID and a KST day.
+// Keep indices stable. Home links use the question number.
 export const questions: Record<Lang, string>[] = [
   { ko: "요즘 하루 중에 제일 기다려지는 시간은 언제예요?", en: "Which part of the day do you look forward to most lately?", ja: "最近、一日の中でいちばん楽しみな時間はいつですか？" },
   { ko: "어릴 때 살던 동네에서 딱 한 곳만 다시 간다면 어디예요?", en: "If you went back to your childhood neighborhood, where would you go first?", ja: "子どもの頃の街に戻れたら、まずどこに行きたいですか？" },
@@ -42,31 +42,9 @@ export type RoomSummary = {
   secondSex?: string;
 };
 
-export type Bookmark = { id: string; index: number; day: number };
-const KEY = "mdm_next_question_v1";
-
-export function readBookmark(day: number): Bookmark | null {
-  try {
-    const mark = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (typeof mark?.id === "string" && Number.isInteger(mark.index) && questions[mark.index]
-      && Number.isInteger(mark.day) && mark.day <= day + 1 && mark.day >= day - 6) return mark;
-  } catch { /* A bookmark is optional. */ }
-  return null;
-}
-
-export function writeBookmark(mark: Bookmark | null) {
-  try {
-    if (mark) localStorage.setItem(KEY, JSON.stringify(mark));
-    else localStorage.removeItem(KEY);
-    return true;
-  } catch { return false; }
-}
-
-// The API orders rooms by last_message_at DESC. Never show a room on the strength of a local ID alone.
-export function homeRoom(rooms: RoomSummary[], mark: Bookmark | null) {
-  const talked = rooms.filter((room) => room.userMsgs > 0 && room.name && room.personaUuid);
-  const pinned = talked.find((room) => room.id === mark?.id);
-  return { room: pinned ?? talked.at(0), bookmark: pinned ? mark : null };
+// The API orders rooms by last_message_at DESC.
+export function homeRoom(rooms: RoomSummary[]) {
+  return rooms.find((room) => room.userMsgs > 0 && room.name && room.personaUuid);
 }
 
 export function questionFromParam(value: string | null, lang: Lang) {

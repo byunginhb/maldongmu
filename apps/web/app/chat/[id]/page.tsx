@@ -1,18 +1,19 @@
 "use client";
 
-import { use, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PersonaCard as Card, ChatStreamEvent } from "@maldongmu/shared";
 import { apiGet, apiPost, chatFeatures, streamChat, fetchGreeting, createShare, track, LoginRequiredError, QuotaExceededError,
   type ConversationSnapshot, type ConversationMessage } from "../../../lib/api";
 import { chatTimer } from "../../../lib/chat-engagement";
 import ChatIdeas from "../../../components/ChatIdeas";
-import { kstDay, questionFromParam, readBookmark, questions, rememberQuestion, writeBookmark } from "../../../lib/conversation-topics";
+import { kstDay, questionFromParam, rememberQuestion } from "../../../lib/conversation-topics";
 import Avatar from "../../../components/Avatar";
 import LoginSheet from "../../../components/LoginSheet";
 import QuotaSheet from "../../../components/QuotaSheet";
 import FriendPicker from "../../../components/FriendPicker";
 import AffectionMeter from "../../../components/AffectionMeter";
+import { datingScore } from "../../../lib/dating-score";
 import { stageOf } from "../../../lib/affection";
 import ReviewSheet from "../../../components/ReviewSheet";
 import ReportSheet from "../../../components/ReportSheet";
@@ -21,11 +22,7 @@ import { useT } from "../../../components/LangProvider";
 import { takeOnboardingDraft } from "../../../lib/onboarding-draft";
 import { displayYearEndMessage } from "../../../lib/year-end";
 
-interface Msg extends ConversationMessage { streaming?: boolean }
-interface Affection { score: number; change: number; note: string }
-// 첫 만남의 첫인상 (서버 AFFECTION.start와 동일). 아직 심판 결과가 없을 때 표시
-const FIRST_IMPRESSION: Affection = { score: 25, change: 0, note: "첫 만남이에요. 편하게 말을 건네보세요." }; // note는 표시 시 t()
-const TOPICS = ["오늘 있었던 소소한 일", "평생 한 가지 음식만 먹는다면?", "요즘 나를 웃게 하는 것"];
+interface Msg extends ConversationMessage { streaming?: boolean; change?: number }
 
 export default function ChatPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -37,7 +34,6 @@ function ChatRoom({ id }: { id: string }) {
   const router = useRouter();
   const [participants, setParticipants] = useState<Card[]>([]);
   const [mode, setMode] = useState<ConversationSnapshot["mode"]>(null);
-  const [affection, setAffection] = useState<Affection>(FIRST_IMPRESSION);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(true);
@@ -93,14 +89,33 @@ function ChatRoom({ id }: { id: string }) {
   const isGroup = participants.length === 2;
   const isDating = mode === "dating";
   const persona = participants[0];
+  const affection = useMemo(() => datingScore(isDating ? msgs : []), [isDating, msgs]);
+  const pendingId = isDating && !busy && affection.estimated ? msgs.at(-1)?.id : undefined;
+
+  // The server can commit a judgement after the answer stream closes.
+  useEffect(() => {
+    if (!pendingId) return;
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const { messages } = await apiGet<ConversationSnapshot>(`/conversations/${id}`);
+        if (cancelled) return;
+        const scores = new Map(messages.filter(m => m.id && typeof m.affection === "number").map(m => [m.id, m]));
+        if (!scores.size) return;
+        setMsgs(current => current.map(m => {
+          const saved = m.id && scores.get(m.id);
+          return saved && m.affection == null ? { ...m, affection: saved.affection, affectionNote: saved.affectionNote } : m;
+        }));
+      } catch { /* Leave the estimate in place while offline. */ }
+    };
+    const timers = [2500, 12500].map(delay => setTimeout(check, delay));
+    return () => { cancelled = true; timers.forEach(clearTimeout); };
+  }, [id, pendingId]);
 
   const applySnapshot = (c: ConversationSnapshot) => {
     setParticipants(c.personas ?? [c.persona]);
     setMode(c.mode ?? null);
     setMsgs(c.messages);
-    // 새로고침해도 마지막 호감도부터 이어서 (변화량은 다시 띄우지 않음)
-    const judged = [...c.messages].reverse().find((m) => typeof m.affection === "number");
-    if (judged) setAffection({ score: judged.affection!, change: 0, note: judged.affectionNote ?? "" });
   };
 
   useEffect(() => {
@@ -158,6 +173,16 @@ function ChatRoom({ id }: { id: string }) {
     if (nearBottom.current) bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight });
   }, [msgs, busy]);
 
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const observer = new ResizeObserver(() => {
+      if (nearBottom.current) body.scrollTop = body.scrollHeight;
+    });
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, []);
+
   const interrupt = async () => {
     const job = active.current;
     job?.controller.abort();
@@ -182,8 +207,8 @@ function ChatRoom({ id }: { id: string }) {
     }
   };
 
-  const send = async (suggestion?: string) => {
-    const text = (suggestion ?? input).trim();
+  const send = async () => {
+    const text = input.trim();
     if (!text || loading || transition.current || (active.current && !isGroup)) return;
     transition.current = true;
     if (active.current) {
@@ -222,7 +247,8 @@ function ChatRoom({ id }: { id: string }) {
       } else if (event.type === "messageEnd") {
         setMsgs((m) => m.map((message) => ({ ...message, streaming: false })));
       } else if (event.type === "affection") {
-        setAffection({ score: event.score, change: event.change, note: event.note });
+        setMsgs(current => current.map((m, i) => i === current.length - 1 && m.role === "assistant"
+          ? { ...m, affection: event.score, change: event.change, affectionNote: event.note } : m));
         // 60·80 첫 돌파 순간에 공유 유도 (방마다 한 번씩)
         for (const m of [80, 60]) {
           if (event.score >= m && event.score - event.change < m) {
@@ -243,12 +269,9 @@ function ChatRoom({ id }: { id: string }) {
           setMsgs((m) => m.map((message, i) => i === m.length - 1 && message.role === "assistant"
             ? { ...message, content: message.content + delta } : message));
         }, { signal: controller.signal, onEvent });
-        if (!controller.signal.aborted) {
-          const mark = readBookmark(kstDay());
-          const saved = mark?.id === id && questions[mark.index][lang] === (original || text);
-          if (saved) writeBookmark(null);
-          if (source || saved) rememberQuestion(original || text, lang, kstDay());
-          if (source || saved) track("question_sent", { source: saved ? "saved" : source });
+        if (!controller.signal.aborted && source) {
+          rememberQuestion(original || text, lang, kstDay());
+          track("question_sent", { source });
         }
       } catch (e) {
         if (!controller.signal.aborted && mounted.current) {
@@ -281,7 +304,7 @@ function ChatRoom({ id }: { id: string }) {
     if (loading || !persona || busy || transition.current || active.current || onboardingHandled.current) return;
     onboardingHandled.current = true;
     const text = takeOnboardingDraft(id);
-    if (text) { void send(text); return; }
+    if (text && !input) { setInput(text); return; }
     const url = new URL(window.location.href);
     const question = questionFromParam(url.searchParams.get("question"), lang);
     if (question && !input) {
@@ -333,26 +356,26 @@ function ChatRoom({ id }: { id: string }) {
                 </div>
               </div>;
         })}
-        {!isGroup && persona && !loading && !busy && !input && !error && msgs.at(-1)?.role === "assistant" && (
-          <ChatIdeas id={id} turns={userMessages.length} dating={isDating} lastSent={userMessages.at(-1)?.content}
-            onChoose={(draft) => {
-              draftSource.current = "idea";
-              originalDraft.current = draft;
-              setInput(draft);
-              inputRef.current?.focus();
-            }} />
-        )}
-        {isGroup && !loading && !msgs.some((m) => m.role === "user") && <div className="group-topic-list">
-          <p className="meta">{t("이런 이야기로 시작해볼까요?")}</p>
-          {TOPICS.map((topic) => <button key={topic} className="chip" disabled={busy} onClick={() => send(t(topic))}>{t(topic)}</button>)}
-        </div>}
       </div>
       {error && <div className="chat-error" role="alert">{error}</div>}
       {isGroup && !loading && <div className="group-turn-status">
         <span className="meta" role="status">{stopping ? t("친구들이 말을 멈추고 있어요…") : busy ? `${t("친구들이 이야기 중이에요")}${turn ? ` · ${turn}/4` : ""}` : t("이제 당신 이야기를 들려주세요")}</span>
         {busy && <button className="btn-ghost" onClick={stop} disabled={stopping}>{t("나도 한마디")}</button>}
       </div>}
-      {isDating && !loading && <AffectionMeter score={affection.score} change={affection.change} note={t(affection.note)} onShare={share} />}
+      {isDating && !loading && (
+        <AffectionMeter score={affection.score} change={affection.change}
+          note={(affection.estimated ? t("대화 기준 추정") + " · " : "") + t(affection.note)}
+          onShare={affection.estimated ? undefined : share} />
+      )}
+      {persona && (!isGroup || !userMessages.length) && !loading && !busy && !input && !error && msgs.at(-1)?.role === "assistant" && (
+        <ChatIdeas group={isGroup} turns={userMessages.length} dating={isDating} lastSent={userMessages.at(-1)?.content}
+          onChoose={(draft) => {
+            draftSource.current = "idea";
+            originalDraft.current = draft;
+            setInput(draft);
+            inputRef.current?.focus();
+          }} />
+      )}
       <form className="chat-input-row" onSubmit={(e) => { e.preventDefault(); send(); }}>
         <textarea rows={1} data-testid="company-message-input" ref={inputRef} value={input} onChange={(e) => {
             setInput(e.target.value);

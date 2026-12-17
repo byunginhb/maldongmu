@@ -15,7 +15,7 @@ import RevealList from "../components/RevealList";
 import LoginSheet from "../components/LoginSheet";
 import { useT } from "../components/LangProvider";
 import HomeConversation from "../components/HomeConversation";
-import HomeBalanceGame from "../components/HomeBalanceGame";
+import HomeBreak from "../components/HomeBreak";
 import { YEAR_END_PATH, YEAR_END_TITLE } from "../lib/year-end";
 import seasonalStyles from "./year-end/year-end.module.css";
 
@@ -108,6 +108,8 @@ export default function HomeClient({ initialFeatured, initialPopular, showYearEn
         </Link>
       )}
 
+      <HomeBreak onLoginRequired={() => setShowLogin(true)} />
+
       {/* 가상 연애 추천: 기존 홈 등장 모션과 LoginSheet를 유지한다. */}
       <section className="dating-hero company-home-reveal company-home-delay-2" data-testid="company-home-reveal" aria-label={t("가상 연애")}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
@@ -151,7 +153,6 @@ export default function HomeClient({ initialFeatured, initialPopular, showYearEn
       </div>
 
       <TodayFriends />
-      <HomeBalanceGame featured={featured} onLoginRequired={() => setShowLogin(true)} />
       {showLogin && <LoginSheet onClose={() => setShowLogin(false)} />}
 
       <h2 className="dot-title">{t("오늘의 이웃")}</h2>

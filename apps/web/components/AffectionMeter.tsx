@@ -19,6 +19,7 @@ export default function AffectionMeter({ score, change, note, onShare }: { score
     if (start === score) return;
     from.current = score;
     setPulse((n) => n + 1);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(score); return; }
     const t0 = performance.now();
     let raf = 0;
     const tick = (now: number) => {
@@ -37,7 +38,7 @@ export default function AffectionMeter({ score, change, note, onShare }: { score
         <span className="meta">{t("호감도 · {stage}", { stage: stageOf(score, lang) })}{onShare && <button className="affection-share" onClick={onShare}>{t("공유")}</button>}</span>
         <span className="affection-score">
           <b key={pulse} className={pulse ? "affection-bump" : ""}>{shown}</b>
-          {pulse > 0 && change !== 0 && (
+          {change !== 0 && (
             <span key={`d${pulse}`} className={`affection-delta ${change > 0 ? "up" : "down"}`} aria-hidden>
               {change > 0 ? `+${change}` : change}
             </span>

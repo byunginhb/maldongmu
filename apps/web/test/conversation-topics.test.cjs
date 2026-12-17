@@ -41,34 +41,9 @@ test('only real conversations on this account qualify, including dates and group
   const group = { ...item, id: 'group', secondPersonaUuid: 'second' };
   const empty = { ...item, id: 'preview', userMsgs: 0 };
   const rooms = [empty, recent, group];
-  assert.equal(homeRoom(rooms, null).room, recent);
-  for (const id of ['other-account', 'preview']) {
-    const result = homeRoom(rooms, { id, day: 1, index: 1 });
-    assert.equal(result.room, recent);
-    assert.equal(result.bookmark, null);
-  }
-  assert.equal(homeRoom(rooms, { id: 'group', day: 1, index: 1 }).room, group);
-  assert.equal(homeRoom([empty], null).room, undefined);
-});
-
-test('one local bookmark expires seven days after its target date and can be removed', () => {
-  let raw = null;
-  const store = load('conversation-topics', {
-    getItem: () => raw, setItem: (_, value) => { raw = value; }, removeItem: () => { raw = null; }
-  });
-  const mark = { id: 'room', index: 0, day: 10 };
-  assert.equal(store.writeBookmark(mark), true);
-  assert.deepEqual(JSON.parse(raw), mark);
-  for (const day of [9,10,16]) assert.equal(store.readBookmark(day).id, 'room');
-  for (const day of [8,17]) assert.equal(store.readBookmark(day), null);
-  assert.equal(store.writeBookmark(null), true);
-  assert.equal(store.readBookmark(10), null);
-  for (raw of ['bad', '{}', '{"id":"a","index":-1,"day":10}', '{"id":"a","index":"1","day":10}']) {
-    assert.equal(store.readBookmark(10), null);
-  }
-  const blocked = load('conversation-topics');
-  assert.equal(blocked.writeBookmark(mark), false);
-  assert.equal(blocked.readBookmark(9), null);
+  assert.equal(homeRoom(rooms), recent);
+  assert.equal(homeRoom([empty, group]), group);
+  assert.equal(homeRoom([empty]), undefined);
 });
 
 test('chat ideas are localized, short, and distinct for a first date and a regular chat', () => {

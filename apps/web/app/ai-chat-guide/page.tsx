@@ -3,7 +3,7 @@ import { publicPageMetadata, SITE_URL, WEBSITE_ID } from "../../lib/seo";
 import { YEAR_END_PATH } from "../../lib/year-end";
 
 const title = "AI 친구와 무슨 이야기를 할까요?";
-const description = "말동무 AI 친구에게 건넬 첫 문장을 골라보세요. 일상 수다, 밸런스 게임, 사투리 대화, 가상 소개팅에 쓸 질문 예시를 모았어요.";
+const description = "말동무 AI 친구에게 건넬 첫 문장을 골라보세요. 일상 수다, 마음을 털어놓는 대화, 사투리 대화, 가상 소개팅에 쓸 질문 예시를 모았어요.";
 
 export const metadata = publicPageMetadata("/ai-chat-guide", "AI 친구와 대화하는 법 — 첫 문장과 질문 예시", description);
 
@@ -26,11 +26,11 @@ const examples = [
     action: "지역·나이·직업으로 대화 상대 찾기",
   },
   {
-    title: "밸런스 게임 한 판",
-    question: "갑자기 하루 쉰다면 집에서 뒹굴기 vs 일단 밖으로 나가기? 저는 집이에요. 어느 쪽이에요?",
-    tip: "내 선택을 먼저 말하고 이웃에게 고른 이유를 물어보세요. 홈의 밸런스 게임에서는 선택한 답으로 대화를 바로 시작할 수 있어요.",
-    href: "/#balance-game-title",
-    action: "홈에서 밸런스 게임 하기",
+    title: "누군가 들어줬으면 하는 날",
+    question: "오늘은 좀 지쳤어요. 조언은 잠깐 미뤄두고 제 얘기를 들어주실래요?",
+    tip: "지금 원하는 대화 방식을 먼저 알려주세요. 말문이 잘 열리지 않는다면 마음 우체통에서 짧은 편지 한 통을 읽어보세요.",
+    href: "/#take-a-break",
+    action: "마음 우체통으로 가기",
   },
   {
     title: "지역 사투리로 한마디 듣기",
