@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { use, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PersonaCard as Card, ChatStreamEvent } from "@maldongmu/shared";
 import { apiGet, apiPost, chatFeatures, streamChat, fetchGreeting, createShare, track, LoginRequiredError, QuotaExceededError,
@@ -16,6 +16,7 @@ import AffectionMeter from "../../../components/AffectionMeter";
 import { stageOf } from "../../../lib/affection";
 import ReviewSheet from "../../../components/ReviewSheet";
 import ReportSheet from "../../../components/ReportSheet";
+import PersonaSheet from "../../../components/PersonaSheet";
 import { useT } from "../../../components/LangProvider";
 import { takeOnboardingDraft } from "../../../lib/onboarding-draft";
 import { displayYearEndMessage } from "../../../lib/year-end";
@@ -47,6 +48,8 @@ function ChatRoom({ id }: { id: string }) {
   const [showLogin, setShowLogin] = useState(false);
   const [showQuota, setShowQuota] = useState(false);
   const [reportTarget, setReportTarget] = useState<Msg | null>(null);
+  const [profile, setProfile] = useState<Card | null>(null); // 인물을 누르면 뜨는 상세 시트
+  const closeProfile = useCallback(() => setProfile(null), []);
   const [showReview, setShowReview] = useState(false);
   const [milestone, setMilestone] = useState<number | null>(null); // 호감도 60/80 첫 도달 → 공유 유도
   const [toast, setToast] = useState("");
@@ -295,9 +298,13 @@ function ChatRoom({ id }: { id: string }) {
       <header className="chat-head">
         <button className="chat-back" onClick={() => router.push("/me")} aria-label={t("이웃 수첩으로")}>←</button>
         <div className="chat-faces">
-          {participants.map((p) => <Avatar key={p.uuid} uuid={p.uuid} sex={p.sex} age={p.age} size={isGroup ? 30 : 36} radius={10} />)}
+          {participants.map((p) => (
+            <button key={p.uuid} className="face-btn" onClick={() => setProfile(p)} aria-label={t("{name}님 소개 보기", { name: p.name })}>
+              <Avatar uuid={p.uuid} sex={p.sex} age={p.age} size={isGroup ? 30 : 36} radius={10} />
+            </button>
+          ))}
         </div>
-        <div className="chat-heading">
+        <div className="chat-heading" onClick={!isGroup && persona ? () => setProfile(persona) : undefined} style={!isGroup && persona ? { cursor: "pointer" } : undefined}>
           <p>{participants.map((p) => p.name).join(" · ") || t("대화 불러오는 중")}</p>
           <span className="meta">{isGroup ? t("나까지 셋이서 수다") : persona ? `${isDating ? t("가상 연애 · ") : ""}${t("{age}세", { age: persona.age })} · ${persona.occupation}` : t("잠시만 기다려주세요")}</span>
         </div>
@@ -314,7 +321,11 @@ function ChatRoom({ id }: { id: string }) {
           return m.role === "user"
             ? <div key={m.id ?? `local-${i}`} className="bubble user">{displayYearEndMessage(m.content)}</div>
             : <div key={m.id ?? `local-${i}`} className={`bubble-row ${isGroup && speaker?.uuid === participants[1]?.uuid ? "friend-two" : ""}`}>
-                {speaker && <Avatar uuid={speaker.uuid} sex={speaker.sex} age={speaker.age} size={28} radius={8} />}
+                {speaker && (
+                  <button className="face-btn" onClick={() => setProfile(speaker)} aria-label={t("{name}님 소개 보기", { name: speaker.name })}>
+                    <Avatar uuid={speaker.uuid} sex={speaker.sex} age={speaker.age} size={28} radius={8} />
+                  </button>
+                )}
                 <div className="speaker-message">
                   {isGroup && <span className="speaker-name">{speaker?.name}</span>}
                   <div className="bubble persona">{m.content || (m.streaming ? "…" : "")}{m.streaming && <span className="cursor-blink" aria-hidden>▮</span>}</div>
@@ -373,6 +384,7 @@ function ChatRoom({ id }: { id: string }) {
         </div>
       )}
       {toast && <div className="chat-toast" role="status">{toast}</div>}
+      {profile && <PersonaSheet persona={profile} onClose={closeProfile} />}
       {showReview && <ReviewSheet onClose={() => setShowReview(false)} />}
       {reportTarget?.id && <ReportSheet conversationId={id} messageId={reportTarget.id} excerpt={reportTarget.content} onClose={() => setReportTarget(null)} />}
     </div>

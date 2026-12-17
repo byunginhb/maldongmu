@@ -414,8 +414,16 @@ h2.dot-title { font-size: 18px; margin: 0; }
   padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
   width: 100%; max-width: 640px;
 }
+/* 채팅 중 인물 상세 시트: 머리말은 고정, 본문만 스크롤 */
+.face-btn { background: none; border: none; padding: 0; display: inline-flex; flex-shrink: 0; border-radius: 10px; }
+.persona-sheet { display: flex; flex-direction: column; max-height: 86dvh; padding-bottom: 0; }
+.persona-sheet-head { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; flex-shrink: 0; }
+.persona-sheet-body { overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+.persona-sheet-title { font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+.persona-sheet-box { margin: 0; background: var(--cream); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.7; }
 @media (min-width: 768px) {
   .sheet-back { align-items: center; }
+  .persona-sheet { max-width: 480px; }
   .sheet { border-radius: 20px; max-width: 400px; }
 }
 .btn-social {
