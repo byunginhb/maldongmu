@@ -20,6 +20,7 @@ import ReportSheet from "../../../components/ReportSheet";
 import PersonaSheet from "../../../components/PersonaSheet";
 import { useT } from "../../../components/LangProvider";
 import { takeOnboardingDraft } from "../../../lib/onboarding-draft";
+import { displayFortuneMessage } from "../../../lib/new-year";
 import { displayYearEndMessage } from "../../../lib/year-end";
 
 interface Msg extends ConversationMessage { streaming?: boolean; change?: number }
@@ -342,7 +343,7 @@ function ChatRoom({ id }: { id: string }) {
         {msgs.map((m, i) => {
           const speaker = participants.find((p) => p.uuid === m.speakerUuid) ?? persona;
           return m.role === "user"
-            ? <div key={m.id ?? `local-${i}`} className="bubble user">{displayYearEndMessage(m.content)}</div>
+            ? <div key={m.id ?? `local-${i}`} className="bubble user">{displayFortuneMessage(displayYearEndMessage(m.content))}</div>
             : <div key={m.id ?? `local-${i}`} className={`bubble-row ${isGroup && speaker?.uuid === participants[1]?.uuid ? "friend-two" : ""}`}>
                 {speaker && (
                   <button className="face-btn" onClick={() => setProfile(speaker)} aria-label={t("{name}님 소개 보기", { name: speaker.name })}>

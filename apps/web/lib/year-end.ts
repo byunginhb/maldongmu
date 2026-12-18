@@ -35,7 +35,3 @@ export function yearEndSentence(reply: string): string {
   const sentence = (marked || quoted || "").trim().replace(/^\*\*|\*\*$/g, "").replace(/^[“"]|[”"]$/g, "").trim();
   return sentence.length <= YEAR_END_INPUT_LIMIT ? sentence : "";
 }
-
-export function yearEndBannerActive(now = Date.now()): boolean {
-  return now < Date.parse("2027-01-04T00:00:00+09:00");
-}

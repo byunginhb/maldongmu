@@ -1,0 +1,91 @@
+.banner, .cover {
+  background: #293d3b url("/new-year-sun.svg") right bottom / auto 100% no-repeat;
+  color: #f8e8c6;
+  overflow: hidden;
+}
+.banner {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  padding: 16px 100px 16px 18px;
+  margin: 0 0 22px;
+  min-height: 90px;
+  border-radius: 16px;
+  background-size: 144px auto;
+  word-break: keep-all;
+}
+.banner strong { font-size: 19px; line-height: 1.4; }
+.banner small { font-size: 14px; line-height: 1.5; color: #fffdf8; }
+.banner:is(:hover,:focus-visible) { outline: 2px solid #526663; outline-offset: 3px; }
+.page { word-break: keep-all; overflow-wrap: anywhere; }
+.cover { background-size: 175px auto; border-radius: 20px 20px 5px 5px; padding: 8px 18px 24px; }
+.cover a { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; }
+.cover h1 { margin: 4px 0 7px; color: #f8e8c6; font-size: clamp(23px,6vw,34px); line-height: 1.35; }
+.cover p { color: #fffdf8; font-size: 15px; margin: 0 100px 0 0; }
+.sheet { padding: 20px; background: var(--paper); border-radius: 5px 5px 20px 20px; border: 1px solid var(--line); margin-top: 4px; }
+.sheet:focus { outline: none; }
+.sheet h2 { font-size: 18px; line-height: 1.4; margin: 0; letter-spacing: -.03em; }
+.sheet small, .caption, .fine, .result > span { font-size: 13px; color: #725c4c; font-weight: 400; line-height: 1.5; }
+.caption { margin: 6px 0 0; }
+.fine { margin: 16px 10px; text-align: center; }
+.choices { display: grid; gap: 10px; margin-top: 16px; }
+.sheet :where(.choices, .host, .group, .actions) button, .primary { color: inherit; font-size: 15px; line-height: 1.5; min-height: 44px; background: transparent; border: 1px solid var(--line); border-radius: 14px; }
+.sheet button:disabled { cursor: default; opacity: .55; }
+.sheet :is(button,a,input,textarea,select):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.sheet .reader {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 16px;
+}
+.reader b { font-size: 17px; }
+.reader small { display: block; margin-top: 2px; }
+.reader > span:first-child { align-self: start; }
+.reader:hover { background: #f6f1e6; border-color: #92806b; }
+.reader:active { transform: scale(.99); }
+.voice { display: block; color: #584133; font-size: 14px; margin-top: 6px; }
+.host, .actions { display: flex; align-items: center; gap: 10px; }
+.host > div { flex: 1; }
+.host h2 { font-size: 16px; }
+.sheet .quiet { border: none; padding: 4px; font-size: 13px; color: #725c4c; text-decoration: underline; text-underline-offset: 3px; }
+.greeting, .reply, .mine { margin: 14px 0; padding: 14px 16px; border-radius: 4px 16px 16px; background: var(--cream); white-space: pre-wrap; }
+.group { margin: 21px 0 0; padding: 0; border: none; min-width: 0; }
+.group legend, .detail { font-size: 15px; font-weight: 700; padding: 0 0 8px; }
+.chips, .flags, .cards { display: flex; flex-wrap: wrap; gap: 7px; }
+.chips button { border-radius: 22px; padding: 7px 13px; font-size: 14px; }
+.group button[aria-pressed="true"] { border-color: #293d3b; background: #293d3b; color: var(--paper); }
+.birth { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.birth label { font-size: 14px; min-width: 0; }
+.birth input, .birth select, .detail textarea {
+  background: var(--paper); color: inherit; border: 1px solid #9a8b78; border-radius: 12px; width: 100%; min-width: 0; min-height: 46px; display: block; padding: 9px; font: inherit; font-size: 16px; font-weight: 400; margin-top: 6px;
+}
+.detail { display: block; margin-top: 21px; }
+.detail textarea { resize: vertical; }
+.wishes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wishes button { padding: 10px; font-size: 14px; }
+.flags, .cards { flex-wrap: nowrap; justify-content: center; }
+.flags button, .cards button { min-width: 0; padding: 10px 0; flex: 1; color: #293d3b; background: var(--cream); }
+.cards button { max-width: 104px; min-height: 114px; background: #3f5955; color: #f8e8c6; outline: 1px solid #e6cfa2; outline-offset: -5px; }
+.cards button[aria-pressed="true"] { color: #ffe39e; }
+.cards svg, .flags svg { display: block; width: 52%; max-width: 55px; margin: 0 auto 6px; }
+.symbol { background: #eef2ea; color: #293d3b; text-align: center; padding: 10px; font-weight: 600; margin: 10px 0 0; border-radius: 12px; }
+.sheet .primary { display: block; width: 100%; padding: 13px 12px; margin: 12px 0 8px; background: var(--coral-deep); border: 0; color: white; font-weight: 650; text-align: center; }
+.error { color: #9b3429; font-size: 14px; }
+.mine { margin-left: 24px; border-radius: 16px 4px 16px 16px; background: var(--sand); }
+.reply { background: #eef2ea; margin-right: 10px; line-height: 1.8; }
+.actions { justify-content: space-between; }
+@media(max-width: 480px) {
+  .sheet { padding: 16px; }
+  .sheet .reader { gap: 10px; padding: 12px; }
+  .birth, .wishes { grid-template-columns: 1fr; }
+  .cover { background-size: 135px auto; }
+  .banner { background-size: 115px auto; padding-right: 87px; }
+}
+@media(max-width: 365px) {
+  .sheet { padding: 12px; }
+  .sheet .reader { grid-template-columns: auto 1fr; }
+  .reader > span:last-child { display: none; }
+  .cover p { margin-right: 84px; }
+}

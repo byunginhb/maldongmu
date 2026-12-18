@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { publicPageMetadata, SITE_URL, WEBSITE_ID } from "../../lib/seo";
-import { YEAR_END_PATH } from "../../lib/year-end";
+import { NEW_YEAR_PATH } from "../../lib/new-year";
 
 const title = "AI 친구와 무슨 이야기를 할까요?";
-const description = "말동무 AI 친구에게 건넬 첫 문장을 골라보세요. 일상 수다, 마음을 털어놓는 대화, 사투리 대화, 가상 소개팅에 쓸 질문 예시를 모았어요.";
+const description = "말동무 AI 친구에게 건넬 첫 문장을 골라보세요. 2027년 신년운세, 일상 수다, 마음을 털어놓는 대화, 사투리 대화, 가상 소개팅에 쓸 질문 예시를 모았어요.";
 
 export const metadata = publicPageMetadata("/ai-chat-guide", "AI 친구와 대화하는 법 — 첫 문장과 질문 예시", description);
 
@@ -18,6 +18,13 @@ const pageData = {
 };
 
 const examples = [
+  {
+    title: "2027년 새해 운세 물어보기",
+    question: "새해에는 새로운 일을 시작하고 싶어요. 제가 눈여겨볼 기회가 있을까요?",
+    tip: "명리 일주 풀이, 오방기, 타로, 스님의 화두 중 하나를 고르고 궁금한 일을 덧붙여보세요. 풀이를 들은 뒤 같은 이웃과 계속 대화할 수 있어요.",
+    href: NEW_YEAR_PATH,
+    action: "2027년을 맞이하며",
+  },
   {
     title: "오늘 있었던 일로 수다 떨기",
     question: "오늘 퇴근하고 기분을 풀고 싶은데, 집에서 10분만 써서 할 만한 게 있을까요?",
@@ -73,7 +80,6 @@ export default function AiChatGuidePage() {
         <p className="meta" style={{ marginTop: 32 }}>
           말동무를 처음 이용하시나요? <Link href="/about" style={{ fontWeight: 600 }}>게스트 이용과 AI 이웃에 대해 알아보기</Link>
         </p>
-        <p className="meta">올해의 이야기를 꺼내고 싶다면 <Link href={YEAR_END_PATH} style={{ fontWeight: 600 }}>AI 말동무와 연말 회고하기</Link></p>
       </article>
     </main>
   );

@@ -16,8 +16,8 @@ import LoginSheet from "../components/LoginSheet";
 import { useT } from "../components/LangProvider";
 import HomeConversation from "../components/HomeConversation";
 import HomeBreak from "../components/HomeBreak";
-import { YEAR_END_PATH, YEAR_END_TITLE } from "../lib/year-end";
-import seasonalStyles from "./year-end/year-end.module.css";
+import { NEW_YEAR_PATH, NEW_YEAR_TITLE, NEW_YEAR_SUBTITLE } from "../lib/new-year";
+import seasonalStyles from "./new-year/new-year.module.css";
 
 // 헤더 장식용 아바타 시드 (고정 — 같은 인물은 항상 같은 사진)
 const HERO_SEEDS = [
@@ -46,7 +46,7 @@ const CONCERNS = ["일·직장", "연애·썸", "가족", "친구·관계", "돈
 
 type Popular = Card & { chats: number };
 
-export default function HomeClient({ initialFeatured, initialPopular, showYearEnd, initialDay }: { initialDay: number; initialFeatured: Card[] | null; initialPopular: Popular[] | null; showYearEnd: boolean }) {
+export default function HomeClient({ initialFeatured, initialPopular, initialDay }: { initialDay: number; initialFeatured: Card[] | null; initialPopular: Popular[] | null; }) {
   const { t } = useT();
   const router = useRouter();
   const [featured, setFeatured] = useState<Card[] | null>(initialFeatured);
@@ -100,16 +100,6 @@ export default function HomeClient({ initialFeatured, initialPopular, showYearEn
         </div>
       </header>
 
-      <HomeConversation neighbor={featured?.[0]} initialDay={initialDay} onLoginRequired={() => setShowLogin(true)} />
-      {showYearEnd && (
-        <Link href={YEAR_END_PATH} hrefLang="ko" className={seasonalStyles.banner}>
-          <span><strong>{t(YEAR_END_TITLE)}</strong><small>{t("올해 마음에 남은 이야기 하나, 같이 꺼내볼까요?")}</small></span>
-          <span aria-hidden="true">→</span>
-        </Link>
-      )}
-
-      <HomeBreak onLoginRequired={() => setShowLogin(true)} />
-
       {/* 가상 연애 추천: 기존 홈 등장 모션과 LoginSheet를 유지한다. */}
       <section className="dating-hero company-home-reveal company-home-delay-2" data-testid="company-home-reveal" aria-label={t("가상 연애")}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
@@ -119,13 +109,20 @@ export default function HomeClient({ initialFeatured, initialPopular, showYearEn
             ))}
           </span>
           <span className="granny-banner-text">
-            <b>{t("설레는 첫 만남, 지금 바로")}</b>
-            <span className="meta">{t("마음이 가는 분을 고르면 바로 첫 만남이 시작돼요.")}</span>
+            <b>{t("설레는 소개팅, 지금 바로")}</b>
+            <span className="meta">{t("마음이 가는 분과 대화를 시작해 보세요.")}</span>
           </span>
         </div>
         <HomeDatingPicks onLoginRequired={() => setShowLogin(true)} />
       </section>
 
+      <Link href={NEW_YEAR_PATH} hrefLang="ko" className={seasonalStyles.banner}>
+        <strong>{t(NEW_YEAR_TITLE)}</strong>
+        <small>{t(NEW_YEAR_SUBTITLE)}</small>
+      </Link>
+      <HomeBreak onLoginRequired={() => setShowLogin(true)} />
+
+      <HomeConversation neighbor={featured?.[0]} initialDay={initialDay} onLoginRequired={() => setShowLogin(true)} />
 
       {/* 오늘의 인연: 보조 진입 (coral은 위 소개받기 버튼 하나) */}
       <div className="hero-cta">

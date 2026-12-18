@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { publicPageMetadata } from "../../lib/seo";
+import { NEW_YEAR_PATH, NEW_YEAR_TITLE } from "../../lib/new-year";
 import { YEAR_END_PATH, YEAR_END_TITLE } from "../../lib/year-end";
 import YearEndConversation from "./YearEndConversation";
 import styles from "./year-end.module.css";
@@ -18,6 +19,7 @@ export default function YearEndPage() {
         <p className={styles.coverDetail}>AI 이웃과 이야기를 나누고, 내년에 간직할 한 문장을 남겨보세요.</p>
       </header>
       <YearEndConversation />
+      <Link className={styles.banner} style={{ marginTop: 16 }} href={NEW_YEAR_PATH}>{NEW_YEAR_TITLE} · 새해 운세 보기 →</Link>
     </main>
   );
 }

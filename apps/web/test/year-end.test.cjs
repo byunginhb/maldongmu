@@ -10,7 +10,7 @@ const sandbox = { exports: {} };
 vm.runInNewContext(ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS },
 }).outputText, sandbox);
-const { YEAR_END_TOPICS, displayYearEndMessage, yearEndMessage, yearEndSentence, yearEndBannerActive } = sandbox.exports;
+const { YEAR_END_TOPICS, displayYearEndMessage, yearEndMessage, yearEndSentence } = sandbox.exports;
 
 test('extracts the keepsake even when the model adds prose or formatting', () => {
   const line = '나는 매일 한 바퀴를 걸으며 내 자리를 찾았다.';
@@ -28,9 +28,4 @@ test('the notebook shows the visitor’s text and leaves ordinary messages intac
   assert.equal(displayYearEndMessage(yearEndMessage('reply', topic, story)), story);
   assert.equal(displayYearEndMessage(yearEndMessage('ending', topic, '').trim()), '올해의 한 장면을 한 문장으로 남기고 싶어요.');
   assert.equal(displayYearEndMessage(`[말동무 연말 회고] ${story}`), `[말동무 연말 회고] ${story}`);
-});
-
-test('the home banner ends at midnight in Korea on January 4', () => {
-  assert.equal(yearEndBannerActive(Date.parse('2027-01-03T14:59:59Z')), true);
-  assert.equal(yearEndBannerActive(Date.parse('2027-01-03T15:00:00Z')), false);
 });
