@@ -7,7 +7,7 @@ import { useT } from "./LangProvider";
 export default function Footer() {
   const { t } = useT();
   const pathname = usePathname();
-  if (pathname.startsWith("/chat/") || pathname.startsWith("/admin")) return null;
+  if (pathname.startsWith("/new-year/") || pathname.startsWith("/chat/") || pathname.startsWith("/admin")) return null;
   return (
     <footer
       style={{

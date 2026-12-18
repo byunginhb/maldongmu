@@ -65,7 +65,7 @@ const TABS = [
 export default function TabBar() {
   const { t } = useT();
   const pathname = usePathname();
-  if (pathname.startsWith("/chat/") || pathname.startsWith("/admin")) return null;
+  if (pathname.startsWith("/new-year/") || pathname.startsWith("/chat/") || pathname.startsWith("/admin")) return null;
   return (
     <nav className="tabbar">
       {TABS.map(({ href, label, Icon }) => {

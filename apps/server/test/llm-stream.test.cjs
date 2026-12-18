@@ -36,3 +36,28 @@ test("upstream in-stream errors are not swallowed and custom models keep their r
     for await (const _ of new LlmService().stream([{ role: "user", content: "안녕" }], { maxTokens: 180, model: "custom/model" })) {}
   }, /provider unavailable/);
 });
+
+test("one-to-one chat and completions default to Flash 4.1 while respecting overrides", async (t) => {
+  const original = global.fetch;
+  const old = process.env.OPENROUTER_MODEL;
+  t.after(() => {
+    global.fetch = original;
+    if (old === undefined) delete process.env.OPENROUTER_MODEL;
+    else process.env.OPENROUTER_MODEL = old;
+  });
+  delete process.env.OPENROUTER_MODEL;
+  const models = [];
+  global.fetch = async (_, options) => {
+    const body = JSON.parse(options.body);
+    assert.deepEqual(body.reasoning, body.model === "deepseek/deepseek-v4.1-flash" ? { effort: "none" } : undefined);
+    models.push(body.model);
+    return body.stream ? new Response("data: [DONE]\n\n") : Response.json({ choices: [{ message: { content: "OK" } }] });
+  };
+  const service = new LlmService();
+  await service.stream([]).next();
+  await service.complete([]);
+  process.env.OPENROUTER_MODEL = "custom/deployment";
+  await service.stream([]).next();
+  await service.complete([], "custom/override");
+  assert.deepEqual(models, ["deepseek/deepseek-v4.1-flash", "deepseek/deepseek-v4.1-flash", "custom/deployment", "custom/override"]);
+});

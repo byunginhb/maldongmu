@@ -51,7 +51,7 @@ nano .env
 PORT=4000
 DATABASE_PATH=/Users/<계정>/maldongmu/apps/server/data/maldongmu.db
 OPENROUTER_API_KEY=sk-or-...          # 실제 키
-OPENROUTER_MODEL=google/gemini-2.5-flash
+OPENROUTER_MODEL=deepseek/deepseek-v4.1-flash
 JWT_SECRET=<openssl rand -hex 32 로 생성>
 GUEST_CONVERSATION_LIMIT=3
 ADMIN_PASSWORD=<강력한 비밀번호>
@@ -147,3 +147,27 @@ sudo cloudflared service install   # launchd 등록, 자동 시작
 ```bash
 cd ~/maldongmu && git pull && pnpm install && pnpm --filter @maldongmu/server build && pm2 restart maldongmu
 ```
+
+### 기본 대화 모델 전환
+
+웹 배포와 API 배포는 독립적이다. 1:1 대화와 신년 상담은 기본 모델을 사용한다. 추천·단체 대화·호감도 판정은 별도 설정을 유지한다. Flash 4.1의 추가 추론을 끄려면 서버 코드도 업데이트한다. 기존 서버는 .env나 PM2의 OPENROUTER_MODEL이 코드 기본값보다 우선하므로 두 설정을 확인한다.
+
+맥미니에서 아래와 같이 실행한다. 기존 모델명은 롤백에 대비해 먼저 기록한다. 아래 절차는 프로젝트가 ~/maldongmu, PM2 프로세스 이름이 maldongmu인 경우에 해당한다.
+
+```bash
+cd ~/maldongmu
+git pull --ff-only origin main && pnpm install --frozen-lockfile && pnpm --filter @maldongmu/server test:chat
+```
+
+빌드와 테스트 통과 후 다음 단계로 진행한다.
+
+```bash
+cd ~/maldongmu/apps/server
+grep '^OPENROUTER_MODEL=' .env
+node -e 'const fs=require("node:fs"),s=fs.readFileSync(".env","utf8"),key="OPENROUTER_MODEL=deepseek/deepseek-v4.1-flash",re=/^OPENROUTER_MODEL=.*$/gm; fs.writeFileSync(".env",s.match(re)?s.replace(re,key):s+"\n"+key+"\n")'
+OPENROUTER_MODEL=deepseek/deepseek-v4.1-flash pm2 restart maldongmu --update-env
+pm2 show maldongmu
+pm2 jlist | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).find(x=>x.name==="maldongmu")?.pm2_env.OPENROUTER_MODEL))'
+```
+
+일반 대화 1회와 새해 상담 1회를 요청하고 OpenRouter Activity에서 모델명과 사용량을 확인한다. 롤백할 때는 .env와 PM2 환경의 OPENROUTER_MODEL을 모두 이전 값으로 되돌린다.

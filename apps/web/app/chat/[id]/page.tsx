@@ -20,7 +20,7 @@ import ReportSheet from "../../../components/ReportSheet";
 import PersonaSheet from "../../../components/PersonaSheet";
 import { useT } from "../../../components/LangProvider";
 import { takeOnboardingDraft } from "../../../lib/onboarding-draft";
-import { displayFortuneMessage } from "../../../lib/new-year";
+import { displayFortuneMessage, READERS } from "../../../lib/new-year";
 import { displayYearEndMessage } from "../../../lib/year-end";
 
 interface Msg extends ConversationMessage { streaming?: boolean; change?: number }
@@ -317,6 +317,8 @@ function ChatRoom({ id }: { id: string }) {
     }
   });
 
+  const consultation = !isGroup && msgs[0]?.role === "user" && msgs[0].content.startsWith("[말동무 2027 신년운세] ")
+    ? READERS.find(r => r.uuid === persona?.uuid && msgs[0].content.includes("\n상담판 " + r.id + " ")) : undefined;
   return (
     <div className="chat-page">
       <header className="chat-head">
@@ -334,6 +336,7 @@ function ChatRoom({ id }: { id: string }) {
         </div>
         {!isGroup && !isDating && persona && groupEnabled && <button className="btn-ghost invite-friend" disabled={busy || loading} onClick={() => setShowPicker(true)}>{t("+ 친구 초대")}</button>}
       </header>
+      {consultation && <a className="group-chat-guide" href={`/new-year/${consultation.id}?room=${encodeURIComponent(id)}`}>{consultation.method} 상담실에서 이어보기 →</a>}
       {isGroup && <p className="group-chat-guide">{t("친구들이 짧게 이야기한 뒤 기다려요. 언제든 끼어들어도 좋아요.")}</p>}
       <div className="chat-body" ref={bodyRef} role="log" aria-label={t("대화 내용")} aria-live="off"
         onScroll={(e) => { const el = e.currentTarget; nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 100; }}>

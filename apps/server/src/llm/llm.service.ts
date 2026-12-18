@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+const DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash";
+
 export interface LlmMessage {
   role: "system" | "user" | "assistant";
   content: string;
@@ -30,7 +32,7 @@ export class LlmService {
   async *stream(messages: LlmMessage[], options: { maxTokens?: number; signal?: AbortSignal; model?: string } = {}): AsyncGenerator<
     { type: "delta"; text: string } | { type: "usage"; promptTokens: number; completionTokens: number }
   > {
-    const model = options.model || process.env.OPENROUTER_MODEL || "google/gemini-2.5-flash";
+    const model = options.model || process.env.OPENROUTER_MODEL || DEFAULT_MODEL;
     const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       signal: options.signal,
@@ -46,8 +48,8 @@ export class LlmService {
         stream: true,
         usage: { include: true },
         ...(options.maxTokens ? { max_tokens: options.maxTokens } : {}),
-        // The default model supports disabling thinking; do not impose that on custom models.
-        ...(options.maxTokens && model === "google/gemini-2.5-flash" ? { reasoning: { effort: "none" } } : {}),
+        // Preserve the short Gemini budget for group replies.
+        ...(model === DEFAULT_MODEL || (options.maxTokens && model === "google/gemini-2.5-flash") ? { reasoning: { effort: "none" } } : {}),
       }),
     });
 
@@ -97,7 +99,7 @@ export class LlmService {
 
   /** 비스트리밍 단발 호출 (추천 등 JSON 응답이 필요한 곳에서 사용) */
   async complete(messages: LlmMessage[], modelOverride?: string, signal?: AbortSignal): Promise<string> {
-    const model = modelOverride || process.env.OPENROUTER_MODEL || "google/gemini-2.5-flash";
+    const model = modelOverride || process.env.OPENROUTER_MODEL || DEFAULT_MODEL;
     const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       signal,
@@ -111,6 +113,7 @@ export class LlmService {
         model,
         messages: this.withCacheControl(model, messages),
         stream: false,
+        ...(model === DEFAULT_MODEL ? { reasoning: { effort: "none" } } : {}),
       }),
     });
 

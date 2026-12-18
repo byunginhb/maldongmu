@@ -1,196 +1,205 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "../../components/Avatar";
 import LoginSheet from "../../components/LoginSheet";
 import QuotaSheet from "../../components/QuotaSheet";
 import ReportSheet from "../../components/ReportSheet";
-import { apiGet, apiPost, LoginRequiredError, QuotaExceededError, streamChat, track, type ConversationSnapshot } from "../../lib/api";
-import { birthClue, CARDS, displayFortuneMessage, FLAGS, fortuneMessage, HOURS, koreaToday, READERS, shuffleChoices, TOPICS, WISHES, type Reader } from "../../lib/new-year";
-import styles from "./new-year.module.css";
+import PersonaSheet from "../../components/PersonaSheet";
+import { apiGet, apiPost, LoginRequiredError, QuotaExceededError, streamChat, track, type ConversationSnapshot, type ConversationMessage } from "../../lib/api";
+import { displayFortuneMessage, fortuneMessage, TOPICS, type Reader } from "../../lib/new-year";
+import { boardFor, savedBoard } from "../../lib/consultation";
+import { Board, Ritual, Sources } from "./Table";
+import s from "./new-year.module.css";
 
-type Reply = { id?: string; content: string };
+const steps = {
+  saju: "생년월일 알려주기", tarot: "카드 펼치기", flag: "오방기 뽑기", monk: "차 한 잔 나누기",
+};
+const welcome = {
+  saju: "차 한 잔 드시지요. 정미년에 가장 궁금한 일부터 들려주시겠어요?",
+  flag: "어여 들어와요. 새해에 어떤 일이 제일 마음에 걸린당가요?",
+  tarot: "카드를 섞는 동안, 새해에 꼭 답을 얻고 싶은 질문 하나를 떠올려 보세요.",
+  monk: "먼 길 오셨네요. 마음에 걸리는 일은 잠시 여기 내려놓으셔도 좋습니다.",
+};
 
-export default function Reading() {
-  const [reader, setReader] = useState<Reader>();
-  const last = useRef<Reader["id"] | null>(null);
-  const section = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (reader) section.current?.focus({ preventScroll: true });
-    else if (last.current) document.getElementById(`reader-${last.current}`)?.focus({ preventScroll: true });
-    if (last.current) window.scrollTo({ top: 0 });
-  }, [reader]);
-
-  if (reader) return <section tabIndex={-1} ref={section} aria-label={reader.method} className={styles.sheet}>
-    <Session reader={reader} back={() => setReader(undefined)} />
-  </section>;
-
-  return <section className={styles.sheet} aria-labelledby="choose-reader">
-    <h2 id="choose-reader">누구와 운세를 볼까요?</h2>
-    <p className={styles.caption}>같은 고민도 네 명의 AI 이웃이 저마다 다르게 풀어드려요.</p>
-    <div className={styles.choices}>
-      {READERS.map(person => (
-        <button className={styles.reader} key={person.id} id={`reader-${person.id}`} onClick={() => { last.current = person.id; setReader(person); }}>
-          <Avatar {...person} size={58} radius={16} />
-          <span>
-            <b>{person.method}</b>
-            <small>{person.title} · {person.name}</small>
-            <span className={styles.voice}>{person.intro}</span>
-          </span>
-          <span aria-hidden>→</span>
-        </button>
-      ))}
-    </div>
-  </section>;
-}
-
-function Session({ reader, back }: { reader: Reader; back: () => void }) {
+export default function Reading({ reader }: { reader: Reader }) {
+  const { id } = reader;
+  const [stage, setStage] = useState<"ask" | "pick" | "review" | "chat" | "load">("ask");
   const [topic, setTopic] = useState<typeof TOPICS[number]>(TOPICS[0]);
-  const [date, setDate] = useState("");
-  const [hour, setHour] = useState("");
-  const [choices] = useState(() => reader.id === "monk" ? WISHES
-    : reader.id === "flag" ? shuffleChoices(FLAGS) : shuffleChoices(CARDS).slice(0, 3));
-  const [picked, setPicked] = useState<number>();
   const [detail, setDetail] = useState("");
-  const [sent, setSent] = useState("");
+  const [code, setCode] = useState("");
+  const [messages, setMessages] = useState<ConversationMessage[]>([]);
+  const [question, setQuestion] = useState("");
+  const [pending, setPending] = useState("");
   const [stream, setStream] = useState("");
-  const [answer, setAnswer] = useState<Reply>();
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [sheet, setSheet] = useState<"login" | "quota" | "report">();
+  const [sheet, setSheet] = useState<"login" | "quota" | "profile">();
+  const [report, setReport] = useState<ConversationMessage>();
+  const [failedLoad, setFailedLoad] = useState(false);
   const room = useRef("");
   const active = useRef<AbortController | null>(null);
   const previous = useRef("");
-  const result = useRef<HTMLDivElement>(null);
-  const saju = reader.id === "saju";
-  const monk = reader.id === "monk";
-  const flag = reader.id === "flag";
-  const symbol = saju ? birthClue(date, hour) : picked === undefined ? "" : choices[picked];
+  const latest = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDetailsElement>(null);
+  const table = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setSheet(undefined), []);
+  const board = boardFor(id, code);
+  const chat = stage === "chat";
+  const hasReply = !!messages.length;
+  const busy = !!pending;
 
-  useEffect(() => () => active.current?.abort(), []);
   useEffect(() => {
-    if (sent) result.current?.scrollIntoView({ block: "nearest" });
-  }, [sent, answer]);
+    let alive = true;
+    const existing = new URLSearchParams(location.search).get("room");
+    if (existing && /^[\w-]{1,80}$/.test(existing)) {
+      setStage("load");
+      apiGet<ConversationSnapshot>("/conversations/" + existing).then(snapshot => {
+        if (!alive) return;
+        const saved = savedBoard(snapshot.messages[0]?.content ?? "");
+        if (saved?.id !== id || snapshot.persona.uuid !== reader.uuid || snapshot.personas?.length === 2) throw Error();
+        room.current = existing;
+        setCode(saved.code);
+        setMessages(snapshot.messages);
+        setStage("chat");
+      }).catch(() => { if (alive) setFailedLoad(true); });
+    }
+    return () => { alive = false; active.current?.abort(); };
+  }, [id, reader.uuid]);
 
-  async function read(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (active.current || !symbol || answer) return;
-    const message = fortuneMessage(reader, topic, symbol, detail);
+  useEffect(() => {
+    if (stage === "review" || stage === "pick") table.current?.scrollIntoView({ block: "start" });
+    if (chat) latest.current?.scrollIntoView({ block: "start" });
+  }, [stage, chat, messages.length, busy]);
+
+  async function send() {
+    if (!board || active.current || (hasReply && !question.trim())) return;
+    const text = hasReply ? question.trim() : fortuneMessage(reader, topic, board.title, detail,
+      "\n상담판 " + id + " " + code + "\n" + board.facts + "\n" + board.advice + " 이 근거만 사용하고 상담판 표시는 읽지 마세요.");
     const controller = new AbortController();
     const { signal } = controller;
     active.current = controller;
-    setBusy(true);
-    setSent(displayFortuneMessage(message));
+    setPending(displayFortuneMessage(text));
     setError("");
     setStream("");
+    setStage("chat");
     try {
-      if (!room.current) {
-        room.current = (await apiPost<{ id: string }>("/conversations", { personaUuid: reader.uuid })).id;
-      }
+      if (!room.current) room.current = (await apiPost<{ id: string }>("/conversations", { personaUuid: reader.uuid })).id;
       if (signal.aborted) return;
-      // A stream may have disconnected after the answer was saved. Never send it twice.
-      if (previous.current === message) {
-        const { messages } = await apiGet<ConversationSnapshot>(`/conversations/${room.current}`);
+      let next: ConversationMessage[] | undefined;
+      // A dropped stream may already have been saved. Reconcile before retrying.
+      if (previous.current) {
+        const snapshot = await apiGet<ConversationSnapshot>("/conversations/" + room.current);
         if (signal.aborted) return;
-        const [request, reply] = messages.slice(-2);
-        if (request?.role === "user" && request.content === previous.current && reply?.role === "assistant" && reply.content.trim()) {
-          setSent(displayFortuneMessage(request.content));
-          setAnswer(reply);
-          track("new_year_reading", { reader: reader.id });
-          return;
+        const [request, reply] = snapshot.messages.slice(-2);
+        if (snapshot.messages.length > messages.length && request?.content === previous.current &&
+            request.role === "user" && reply?.role === "assistant" && reply.content.trim()) {
+          next = snapshot.messages;
         }
       }
-      previous.current = message;
-      let content = "";
-      let id: string | undefined;
-      await streamChat(room.current, message, delta => {
-        content += delta;
-        if (!signal.aborted) setStream(content);
-      }, { signal, onEvent: event => { if (event.type === "saved") id = event.messageId; } });
-      if (signal.aborted) return;
-      if (!content.trim()) throw new Error("No reading");
-      setAnswer({ content, id });
-      track("new_year_reading", { reader: reader.id });
+      if (!next) {
+        previous.current = text;
+        let content = "";
+        let messageId: string | undefined;
+        await streamChat(room.current, text, delta => {
+          content += delta;
+          if (!signal.aborted) setStream(content);
+        }, { signal, onEvent: event => { if (event.type === "saved") messageId = event.messageId; } });
+        if (signal.aborted) return;
+        if (!content.trim()) throw Error();
+        next = [...messages, { role: "user", content: text }, { role: "assistant", content, id: messageId }];
+      }
+      previous.current = "";
+      setMessages(next);
+      if (next.at(-2)?.content === text) setQuestion("");
+      if (!hasReply) window.history.replaceState(null, "", location.pathname + "?room=" + encodeURIComponent(room.current));
+      track(hasReply ? "new_year_followup" : "new_year_reading", { reader: id });
     } catch (cause) {
       if (signal.aborted) return;
-      setSent("");
-      setStream("");
+      if (!hasReply) setStage("review");
       if (cause instanceof LoginRequiredError || cause instanceof QuotaExceededError) {
         previous.current = "";
         setSheet(cause instanceof LoginRequiredError ? "login" : "quota");
         setError("대화 한도에 닿았어요. 선택한 내용은 그대로 두었어요.");
-      } else setError("연결이 끊겼어요. 다시 누르면 저장된 답변부터 확인할게요.");
+      } else setError("답변을 받지 못했어요. 다시 보내면 저장된 대화부터 확인할게요.");
     } finally {
       active.current = null;
-      if (!signal.aborted) setBusy(false);
+      if (!signal.aborted) { setPending(""); setStream(""); }
     }
   }
 
   return <>
-    <div className={styles.host}>
-      <Avatar {...reader} size={48} radius={14} />
-      <div><h2>{reader.name} · {reader.method}</h2><small>{reader.title} · AI 이웃</small></div>
-      {!sent && <button type="button" className={styles.quiet} onClick={back}>다른 이웃</button>}
-    </div>
-    <p className={styles.greeting}>{reader.intro}</p>
-    {!sent ? <form onSubmit={read}>
-      <fieldset className={styles.group}>
-        <legend>어떤 운이 가장 궁금하세요?</legend>
-        <div className={styles.chips}>
-          {TOPICS.map(label => <button type="button" key={label} aria-pressed={topic === label} onClick={() => setTopic(label)}>{label}</button>)}
-        </div>
-      </fieldset>
-      {saju ? <fieldset className={styles.group}>
-        <legend>태어난 날을 알려주세요</legend>
-        <div className={styles.birth}>
-          <label>생년월일 · 양력<input type="date" required min="1900-01-01" max={koreaToday()} value={date} onChange={e => setDate(e.target.value)} /></label>
-          <label>태어난 시간 · 선택<select value={hour} onChange={e => setHour(e.target.value)}>
-            <option value="">잘 모르겠어요</option>
-            {HOURS.map(label => <option key={label}>{label}</option>)}
-          </select></label>
-        </div>
-        {date && !symbol && <p role="alert" className={styles.error}>1900년부터 오늘까지의 양력 날짜를 입력해 주세요.</p>}
-        <p className={styles.caption}>생일은 이 기기에서만 계산해요. 양력 자정 기준 일주와 선택한 시간대의 지지만 대화에 담아요.</p>
-      </fieldset> : <fieldset className={styles.group}>
-        <legend>{monk ? "마음에 남는 화두를 골라주세요" : flag ? "마음이 가는 깃발 하나를 뽑으세요" : "마음이 끌리는 카드 한 장을 고르세요"}</legend>
-        <div className={monk ? styles.wishes : flag ? styles.flags : styles.cards}>
-          {choices.map((choice, i) => (
-            <button type="button" key={i} aria-pressed={picked === i} disabled={!monk && picked !== undefined && picked !== i}
-              aria-label={monk ? choice : `${i + 1}번 ${flag ? "깃발" : "카드"}`} onClick={() => setPicked(i)}>
-              {monk ? choice : <>
-                {flag ? <svg viewBox="0 0 32 44" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                  <path d="M6 42V4m0 3c8-7 12 5 22-1v18c-9 6-14-6-22 1z" fill={picked === i ? ["#5184b0","#cd5235","#edbd46","#fffdf8","#302f32"][FLAGS.indexOf(choice)] : "none"} />
-                </svg> : <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden>
-                  <circle cx="24" cy="24" r="17" /><path d="m24 2 4 17 16 5-16 5-4 17-4-17-16-5 16-5z" fill="currentColor" />
-                </svg>}
-                {i + 1}
+    <main className={s.room} data-room={id} lang="ko">
+      <div className={s.interior}>
+        <header className={s.landscape}>
+          <div className={s.scene} />
+          <Link className={s.back} href="/new-year">‹ 상담실 선택</Link>
+          <div className={s.sign}><span>2027 정미년</span><h1>{reader.method}</h1></div>
+        </header>
+        <div className={s.paper}>
+          <div className={chat ? s.pinned : undefined}>
+          <button className={s.host} onClick={() => setSheet("profile")} aria-label={reader.name+"님 소개 보기"}>
+            <Avatar {...reader} size={54} radius={27} loading="eager"/>
+            <span><strong>{reader.name}{id === "monk" ? " 스님" : ""}  ›</strong><small>{reader.title} · AI 이웃</small></span>
+          </button>
+          {chat && <button className={s.showBoard} onClick={() => {
+            if (panel.current) {
+              panel.current.open = true;
+              table.current?.scrollIntoView({ block: "start" });
+            }
+          }}>상담판 보기</button>}
+          </div>
+          {stage === "load" ? <p role="status">{failedLoad ? "이 상담을 열 수 없어요. 이웃 수첩에서 대화방을 확인해 주세요." : "상담 기록을 펼치고 있어요…"}</p> :
+            <p className={s.theirs}>{welcome[id]}</p>}
+          {stage === "ask" && <form onSubmit={e => {e.preventDefault(); setStage(code ? "review" : "pick");}}>
+            <div className={s.topics} role="group" aria-label="궁금한 주제">
+              {TOPICS.map(label => <button type="button" key={label} aria-pressed={topic === label} onClick={() => setTopic(label)}>{label}</button>)}
+            </div>
+            <label className={s.detail}>들려주고 싶은 이야기 <small>선택</small>
+              <textarea rows={3} maxLength={250} placeholder="새해에는 다른 팀에서 일해 볼까 고민 중이에요." value={detail} onChange={e => setDetail(e.target.value)}/>
+            </label>
+            <button className={s.primary}>{code ? "상담판으로 돌아가기" : steps[id]}</button>
+            <Sources id={id}/>
+          </form>}
+          {stage !== "ask" && stage !== "load" && <>
+            {!chat && <p className={s.mine}>{topic}{detail.trim() && "\n"+detail.trim()}</p>}
+            <div ref={table} className={s.table}>
+              {!chat && <button className={s.quiet} onClick={() => setStage("ask")}>질문 수정</button>}
+              {stage === "pick" && <>
+                <p className={s.theirs}>{reader.intro}</p>
+                <Ritual id={id} onPick={value => { setCode(value); setStage("review"); }}/>
               </>}
-            </button>
-          ))}
+              {stage === "review" && <>
+                <Board id={id} code={code}/>
+                {id === "saju" && <button className={s.quiet} onClick={() => { setCode(""); setStage("pick"); }}>생년월일 다시 입력</button>}
+                <button className={s.primary} onClick={send}>2027년 {id === "monk" ? "차담 시작하기" : "운세 물어보기"}</button>
+                <p className={s.note}>일반 대화 1회를 사용하고 이웃 수첩에 저장해요.</p>
+              </>}
+              {chat && <details ref={panel} className={s.reopen} open={!hasReply}>
+                <summary>{reader.method} · 상담판 다시 보기</summary><Board id={id} code={code}/>
+              </details>}
+            </div>
+          </>}
+          {chat && <div role="log" aria-label="상담 대화">
+            {messages.map((m,i) => m.role === "user" ? <p className={s.mine} key={i}>{displayFortuneMessage(m.content)}</p> :
+              <div key={i} ref={!busy && i === messages.length - 1 ? latest : undefined} className={s.latest}><p className={s.theirs}>{m.content.replace(/\*\*(.*?)\*\*/g, "$1")}</p>
+                {m.id && <button className={s.quiet} onClick={() => setReport(m)}>답변 신고</button>}</div>)}
+            {busy && <><p className={s.mine}>{pending}</p><div className={s.latest} ref={latest}><p className={s.theirs}>{stream || reader.name + "님이 잠시 생각하고 있어요…"}</p></div></>}
+          </div>}
+          {error && <p role="alert">{error}</p>}
+
+          {hasReply && <Link href={"/chat/"+room.current} className={s.quiet} onClick={() => track("new_year_continue", {reader: id})}>일반 대화방에서 열기 →</Link>}
+          <p className={s.note}>재미와 자기 성찰을 위한 AI 상담이에요. 중요한 결정은 실제 상황과 함께 살펴보세요.</p>
+          {chat && hasReply && <form className={s.composer} onSubmit={e => {e.preventDefault(); void send();}}>
+            <textarea rows={2} aria-label="이어서 묻기" maxLength={1000} disabled={busy} placeholder="더 궁금한 점을 물어보세요." value={question} onChange={e => setQuestion(e.target.value)}/>
+            <button className={s.primary} disabled={busy || !question.trim()}>보내기</button>
+          </form>}
         </div>
-      </fieldset>}
-      {symbol && <p className={styles.symbol} role="status">{symbol}</p>}
-      <label className={styles.detail}>조금 더 들려주고 싶은 이야기 <small>선택</small>
-        <textarea rows={2} maxLength={250} placeholder="예를 들어, 새해에는 일하는 곳을 옮겨볼까 고민 중이에요." value={detail} onChange={e => setDetail(e.target.value)} />
-      </label>
-      {error && <p className={styles.error} role="alert">{error}</p>}
-      <button className={styles.primary} type="submit" disabled={!symbol || busy}>2027년 운세 보기 →</button>
-      <p className={styles.caption}>일반 대화 1회를 사용해요. 질문과 풀이는 이웃 수첩에 남아요.</p>
-    </form> : <div ref={result} className={styles.result}>
-      <p className={styles.mine}>{sent}</p>
-      {busy && <span role="status">{reader.name}님이 새해 운세를 풀고 있어요…</span>}
-      {(answer || stream) && <p className={styles.reply}>{answer?.content ?? stream}</p>}
-      {answer && <>
-        <Link className={styles.primary} href={`/chat/${room.current}`} onClick={() => track("new_year_continue", { reader: reader.id })}>{reader.name}님과 이어서 대화하기 →</Link>
-        <div className={styles.actions}>
-          <button className={styles.quiet} onClick={back}>다른 이웃에게도 물어보기</button>
-          {answer.id && <button className={styles.quiet} onClick={() => setSheet("report")}>답변 신고</button>}
-        </div>
-      </>}
-    </div>}
-    {sheet === "login" && <LoginSheet onClose={() => setSheet(undefined)} />}
-    {sheet === "quota" && <QuotaSheet onClose={() => setSheet(undefined)} />}
-    {sheet === "report" && answer?.id && <ReportSheet conversationId={room.current} messageId={answer.id} excerpt={answer.content} onClose={() => setSheet(undefined)} />}
+      </div>
+    </main>
+    {sheet === "profile" && <PersonaSheet persona={{...reader, oneLiner: reader.intro}} onClose={close}/>}
+    {sheet === "login" && <LoginSheet onClose={close}/>}
+    {sheet === "quota" && <QuotaSheet onClose={close}/>}
+    {report?.id && <ReportSheet conversationId={room.current} messageId={report.id} excerpt={report.content} onClose={() => setReport(undefined)}/>}
   </>;
 }

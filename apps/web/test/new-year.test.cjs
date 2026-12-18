@@ -57,3 +57,61 @@ test('each draw preserves the original pool and offers distinct choices', () => 
     assert.equal(new Set(draw).size, pool.length);
   }
 });
+
+const lib = { exports: {}, require: name => {
+  if (name === './new-year') return sandbox.exports;
+  if (name === './solar-terms.json') return require('../lib/solar-terms.json');
+  throw new Error(name);
+} };
+vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../lib/consultation.ts'), 'utf8'), {
+  compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+}).outputText, lib);
+const { pillars, boardFor, savedBoard } = lib.exports;
+
+test('KASI 2024 입춘 rolls both year and month at 17:27 KST, never guesses an ambiguous birth hour', () => {
+  assert.equal(pillars('2024-02-04', '17:26'), '신유/무술/을축/계묘');
+  assert.equal(pillars('2024-02-04', '17:27'), '신유/무술/병인/갑진');
+  assert.equal(pillars('2024-02-04', ''), '--/무술/--/--');
+  assert.equal(pillars('2024-02-05', ''), '--/기해/병인/갑진');
+  assert.equal(pillars('2024-03-05', '').split('/')[2], '--');
+  assert.equal(pillars('2024-03-05', '24:00'), '');
+  assert.equal(pillars('2024-02-31', ''), '');
+  assert.equal(pillars('1990-05-14', '23:45'), '갑자/기묘/신사/경오');
+  assert.equal(pillars('2000-01-07', '00:00'), '갑자/갑자/정축/기묘');
+});
+
+test('the 2027 reading distinguishes day stems, counts only visible characters and honors omitted hours', () => {
+  const full = boardFor('saju', pillars('1990-05-14', '12:30'));
+  assert.equal(full.counts, '목1 화3 토1 금3 수0');
+  assert.match(full.focus, /기토 · 정미년의 편인/);
+  assert.match(full.reason, /화생토/);
+  assert.equal(boardFor('saju', pillars('1990-05-14', '')).counts, '목1 화2 토1 금2 수0');
+  assert.match(boardFor('saju', pillars('2000-01-07', '')).focus, /상관/);
+  assert.equal(boardFor('saju', '--/--/--/--'), undefined);
+});
+
+test('tarot preserves draw order and rejects duplicates, bad choices and incomplete draws', () => {
+  assert.equal(boardFor('tarot', '8,0,1').title, '바보 → 별 → 태양');
+  assert.match(boardFor('tarot', '8,0,1').facts, /전환점 별/);
+  for (const code of ['1,2', '8,0,8', '0,9,3', '3,2,1,0', '']) assert.equal(boardFor('tarot', code), undefined);
+  for (const [i, direction] of ['동쪽','남쪽','중앙','서쪽','북쪽'].entries()) {
+    assert.ok(boardFor('flag', String(i)).title.includes(direction));
+    assert.ok(boardFor('flag', String(i)).focus.startsWith('목화토금수'[i]));
+  }
+  assert.equal(new Set(WISHES.map((_, i) => boardFor('monk', String(i)).advice)).size, 4);
+});
+
+test('saved consultations reconstruct their board without raw birth data or hidden instructions in the transcript', () => {
+  for (const reader of READERS) {
+    const code = {saju: pillars('1990-05-14','12:30'), tarot: '1,2,3', flag: '3', monk: '2'}[reader.id];
+    const board = boardFor(reader.id, code);
+    const message = fortuneMessage(reader, TOPICS[1], board.title, '가'.repeat(250),
+      '\n상담판 ' + reader.id + ' ' + code + '\n' + board.facts + '\n' + board.advice);
+    assert.ok(message.length < 2000);
+    assert.doesNotMatch(message, /1990|12:30/);
+    assert.doesNotMatch(displayFortuneMessage(message), /상담판|예언/);
+    assert.equal(savedBoard(message).code, code);
+    assert.equal(savedBoard(message).id, reader.id);
+  }
+  assert.equal(savedBoard('안녕\n상담판 tarot 1,2,3\n'), undefined);
+});
