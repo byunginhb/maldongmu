@@ -74,6 +74,7 @@ export default function AiChatGuidePage() {
             </blockquote>
             <p style={{ margin: "8px 0" }}>{tip}</p>
             <Link className="btn-ghost" href={href}>{action} <span aria-hidden="true">→</span></Link>
+            {href === NEW_YEAR_PATH && <p><Link href="/new-year/cards">신년운세 카드 예시와 카카오톡 공유 방법 →</Link></p>}
           </section>
         ))}
 

@@ -55,7 +55,7 @@ function relation(from: string, to: string) {
   return [from + "의 기운이 겹침", from + "생" + to, from + "극" + to, to + "극" + from, to + "생" + from][diff];
 }
 // 丁 is yin fire. Classify its relationship to the day stem by element and polarity.
-const annualThemes = [
+export const annualThemes = [
   ["상관", "익숙한 방식에 질문을 던져 볼 때"],
   ["식신", "좋아하는 일을 꾸준히 표현해 볼 때"],
   ["겁재", "함께할 일과 내 몫의 경계를 정할 때"],

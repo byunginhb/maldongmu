@@ -115,3 +115,47 @@ test('saved consultations reconstruct their board without raw birth data or hidd
   }
   assert.equal(savedBoard('안녕\n상담판 tarot 1,2,3\n'), undefined);
 });
+
+const cards = { exports: {}, require: name => {
+  if (name === './new-year') return sandbox.exports;
+  if (name === './consultation') return lib.exports;
+  throw new Error(name);
+} };
+vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../lib/fortune-card.ts'), 'utf8'), {
+  compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS },
+}).outputText, cards);
+const { publicCards, readingCards, sampleCard } = cards.exports;
+
+test('shareable cards only use a finite public catalog with distinct square and landscape images', () => {
+  assert.equal(new Set(publicCards.map(c => c.key)).size, 47);
+  assert.equal(publicCards.length, 47);
+  for (const c of publicCards) {
+    assert.match(c.path, /^\/new-year\/card\/(saju|flag|tarot|monk)-\d-[01]$/);
+    assert.equal(c.image, '/new-year/art/' + c.key + '.jpg');
+    assert.equal(c.og.url, '/new-year/art/' + c.key + '-wide.jpg');
+    assert.equal(c.lines.length, 2);
+    assert.ok(c.lines.every(line => line.length && line.length <= 16));
+    assert.ok(c.label && c.og.alt.includes(c.text));
+  }
+  for (const { id } of READERS) assert.ok(publicCards.some(c => c.path === sampleCard(id).path));
+});
+
+test('a card follows the actual board and never includes pillars, private questions or room identifiers', () => {
+  const code = pillars('1990-05-14', '12:30');
+  const choices = readingCards('saju', code);
+  assert.equal(choices.length, 2);
+  assert.ok(choices.every(c => c.label === '사주 · 편인'));
+  assert.doesNotMatch(JSON.stringify(choices), /1990|12:30|기묘|경오|상담판|room=/);
+  assert.deepEqual(choices, readingCards('saju', '--/기축/--/--'));
+  assert.equal(readingCards('tarot', '4,8,2').map(c => c.label).join(), '타로 · 힘,타로 · 바보,타로 · 은둔자');
+  for (const [id, pool] of [['flag', FLAGS], ['monk', WISHES]]) {
+    pool.forEach((name, i) => {
+      const pick = readingCards(id, String(i));
+      assert.equal(pick.length, 2);
+      assert.ok(pick.every(c => c.label.includes(name.split(' · ')[0])));
+    });
+  }
+  for (const [id, value] of [['tarot','0,0,2'], ['monk','4'], ['flag','0?room=abc'], ['saju',code+'\n비밀 질문']]) {
+    assert.equal(readingCards(id, value).length, 0);
+  }
+});

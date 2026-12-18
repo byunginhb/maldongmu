@@ -51,3 +51,5 @@
   .rooms { gap: 8px; }
   .art strong { font-size: 15px; }
 }
+.cardGuide { display: flex; gap: 8px; justify-content: center; align-items: center; min-height: 44px; color: #ffe1ac; font-size: 14px; margin: 4px 0 -10px; text-align: center; }
+.cardGuide:hover { text-decoration: underline; }

@@ -9,7 +9,7 @@ from googleapiclient.discovery import build
 
 SITE = "sc-domain:maldongmu.app"
 KEY = Path.home() / "android-tools" / "play-service-account.json"
-CHECK = ["/", "/about", "/new-year", "/year-end", "/ai-chat-guide", "/dating", "/grannies", "/meet", "/meet/judge", "/meet/haenyeo", "/meet/firefighter"]
+CHECK = ["/", "/about", "/new-year", "/new-year/cards", "/new-year/saju", "/new-year/tarot", "/new-year/flag", "/new-year/monk", "/year-end", "/ai-chat-guide", "/dating", "/grannies", "/meet", "/meet/judge", "/meet/haenyeo", "/meet/firefighter"]
 
 creds = service_account.Credentials.from_service_account_file(KEY, scopes=["https://www.googleapis.com/auth/webmasters.readonly"])
 sc = build("searchconsole", "v1", credentials=creds, cache_discovery=False)
@@ -23,6 +23,17 @@ for dim, label in [("page", "페이지"), ("query", "검색어")]:
     r = sc.searchanalytics().query(siteUrl=SITE, body={"startDate": str(start), "endDate": str(end), "dimensions": [dim], "rowLimit": 12}).execute()
     for row in sorted(r.get("rows", []), key=lambda x: -x["impressions"]):
         print(f"{row['keys'][0].replace('https://www.maldongmu.app', '') or '/':50s} 노출 {row['impressions']:>4} 클릭 {row['clicks']:>3} 순위 {row['position']:.1f}")
+print("--- 신년운세 공개 페이지 실적 (공유 카드 제외) ---")
+for days in (14, 28):
+    body = {"startDate": str(end - dt.timedelta(days=days-1)), "endDate": str(end),
+            "dimensionFilterGroups": [{"filters": [{"dimension": "page", "operator": "includingRegex",
+                "expression": r"^https://www\.maldongmu\.app/new-year(/(cards|saju|tarot|flag|monk))?/?$"}]}]}
+    rows = sc.searchanalytics().query(siteUrl=SITE, body=body).execute().get("rows", [])
+    if rows:
+        row = rows[0]
+        print(f"{days}일 노출 {row['impressions']} 클릭 {row['clicks']} CTR {row['ctr']:.2%}")
+    else:
+        print(f"{days}일 실적 데이터 없음")
 print("--- 색인 상태 ---")
 for path in CHECK:
     try:

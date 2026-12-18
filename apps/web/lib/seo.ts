@@ -9,6 +9,7 @@ export function publicPageMetadata(
   path: `/${string}`,
   title: string,
   description: string,
+  image = SITE_IMAGE,
 ): Metadata {
   const shareTitle = `${title} | 말동무`;
   return {
@@ -22,13 +23,13 @@ export function publicPageMetadata(
       url: path,
       title: shareTitle,
       description,
-      images: [SITE_IMAGE],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: shareTitle,
       description,
-      images: [SITE_IMAGE],
+      images: [image],
     },
   };
 }

@@ -33,6 +33,10 @@ export default function HomeFortune() {
           </Link>
         ))}
       </div>
+      <Link className={styles.cardGuide} href="/new-year/cards" hrefLang="ko"
+        onClick={() => track("new_year_card_guide", { source: "home" })}>
+        {t("카카오톡으로 나누는 새해 운세 카드 보기")} <span aria-hidden>›</span>
+      </Link>
     </section>
   );
 }

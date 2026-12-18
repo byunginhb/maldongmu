@@ -11,6 +11,8 @@ import { apiGet, apiPost, LoginRequiredError, QuotaExceededError, streamChat, tr
 import { displayFortuneMessage, fortuneMessage, TOPICS, type Reader } from "../../lib/new-year";
 import { boardFor, savedBoard } from "../../lib/consultation";
 import { Board, Ritual, Sources } from "./Table";
+import { roomGuide } from "../../lib/fortune-guide";
+import CardShare from "./CardShare";
 import s from "./new-year.module.css";
 
 const steps = {
@@ -156,9 +158,15 @@ export default function Reading({ reader }: { reader: Reader }) {
               {TOPICS.map(label => <button type="button" key={label} aria-pressed={topic === label} onClick={() => setTopic(label)}>{label}</button>)}
             </div>
             <label className={s.detail}>들려주고 싶은 이야기 <small>선택</small>
-              <textarea rows={3} maxLength={250} placeholder="새해에는 다른 팀에서 일해 볼까 고민 중이에요." value={detail} onChange={e => setDetail(e.target.value)}/>
+              <textarea rows={3} maxLength={250} placeholder={roomGuide[id].question} value={detail} onChange={e => setDetail(e.target.value)}/>
             </label>
             <button className={s.primary}>{code ? "상담판으로 돌아가기" : steps[id]}</button>
+            <div className={s.guide}>
+              <h2>{roomGuide[id].title}</h2>
+              <p>{roomGuide[id].intro}</p>
+              <p>이렇게 물어보세요. “{roomGuide[id].question}”</p>
+              <Link href="/new-year/cards">풀이 후 카카오톡으로 나눌 운세 카드 보기 →</Link>
+            </div>
             <Sources id={id}/>
           </form>}
           {stage !== "ask" && stage !== "load" && <>
@@ -186,6 +194,8 @@ export default function Reading({ reader }: { reader: Reader }) {
                 {m.id && <button className={s.quiet} onClick={() => setReport(m)}>답변 신고</button>}</div>)}
             {busy && <><p className={s.mine}>{pending}</p><div className={s.latest} ref={latest}><p className={s.theirs}>{stream || reader.name + "님이 잠시 생각하고 있어요…"}</p></div></>}
           </div>}
+          {chat && !busy && messages.some(m => m.role === "assistant" && m.content.trim()) &&
+            <CardShare id={id} code={code} />}
           {error && <p role="alert">{error}</p>}
 
           {hasReply && <Link href={"/chat/"+room.current} className={s.quiet} onClick={() => track("new_year_continue", {reader: id})}>일반 대화방에서 열기 →</Link>}
