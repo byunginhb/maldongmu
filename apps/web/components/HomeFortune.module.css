@@ -1,0 +1,53 @@
+.fortune {
+  margin: 0 0 22px;
+  padding: 6px 14px 14px;
+  color: #fffaf1;
+  background: #293d3b;
+  border-radius: 16px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.fortune header { display: flex; align-items: center; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
+.fortune h2 { font-size: 20px; line-height: 1.4; margin: 0; letter-spacing: -.03em; color: #f8e8c6; }
+.fortune header a { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; min-height: 44px; }
+.fortune p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+.fortune [aria-hidden] { font: 22px/1 var(--font-body); }
+.rooms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rooms a { display: flex; flex-direction: column; background: var(--paper); border-radius: 11px; overflow: hidden; }
+.fortune a:focus-visible, .rooms a:hover { outline: 2px solid #ffd18b; outline-offset: 2px; }
+.fortune header a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.art {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  aspect-ratio: 1.68;
+  width: 100%;
+  background: #584133;
+}
+/* The four room illustrations share one responsive image. Keep the tabletop visible. */
+.art img {
+  position: absolute;
+  z-index: -2;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  min-height: 200%;
+  height: auto;
+}
+.rooms :is([data-room=flag],[data-room=monk]) .art img { left: -100%; }
+.rooms :is([data-room=saju],[data-room=flag]) .art img { transform: translateY(50%); }
+.art::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#100906ed, #1009068f 29px, transparent 80%); }
+.art strong { padding: 9px 10px 12px; font-size: 16px; line-height: 1.35; letter-spacing: -.025em; text-shadow: 0 1px 3px #140b05; }
+.person { display: flex; align-items: center; gap: 7px; padding: 8px 10px; color: var(--brown); font-size: 14px; font-weight: 550; }
+.person > span:last-child { margin-left: auto; color: #80674e; }
+@media (min-width: 600px) {
+  .rooms { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 360px) {
+  .fortune { padding-inline: 10px; }
+  .fortune h2 { font-size: 18px; }
+  .rooms { gap: 8px; }
+  .art strong { font-size: 15px; }
+}

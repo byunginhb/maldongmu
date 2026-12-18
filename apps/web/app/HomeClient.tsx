@@ -16,8 +16,7 @@ import LoginSheet from "../components/LoginSheet";
 import { useT } from "../components/LangProvider";
 import HomeConversation from "../components/HomeConversation";
 import HomeBreak from "../components/HomeBreak";
-import { NEW_YEAR_PATH, NEW_YEAR_TITLE, NEW_YEAR_SUBTITLE } from "../lib/new-year";
-import seasonalStyles from "./new-year/new-year.module.css";
+import HomeFortune from "../components/HomeFortune";
 
 // 헤더 장식용 아바타 시드 (고정 — 같은 인물은 항상 같은 사진)
 const HERO_SEEDS = [
@@ -116,10 +115,7 @@ export default function HomeClient({ initialFeatured, initialPopular, initialDay
         <HomeDatingPicks onLoginRequired={() => setShowLogin(true)} />
       </section>
 
-      <Link href={NEW_YEAR_PATH} hrefLang="ko" className={seasonalStyles.banner}>
-        <strong>{t(NEW_YEAR_TITLE)}</strong>
-        <small>{t(NEW_YEAR_SUBTITLE)}</small>
-      </Link>
+      <HomeFortune />
       <HomeBreak onLoginRequired={() => setShowLogin(true)} />
 
       <HomeConversation neighbor={featured?.[0]} initialDay={initialDay} onLoginRequired={() => setShowLogin(true)} />

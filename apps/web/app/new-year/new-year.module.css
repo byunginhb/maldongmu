@@ -1,22 +1,8 @@
-.banner, .cover {
+.cover {
   background: #293d3b url("/new-year-sun.svg") right bottom / auto 100% no-repeat;
   color: #f8e8c6;
   overflow: hidden;
 }
-.banner {
-  display: grid;
-  align-content: center;
-  gap: 3px;
-  padding: 16px 100px 16px 18px;
-  margin: 0 0 22px;
-  min-height: 90px;
-  border-radius: 16px;
-  background-size: 144px auto;
-  word-break: keep-all;
-}
-.banner strong { font-size: 19px; line-height: 1.4; }
-.banner small { font-size: 14px; line-height: 1.5; color: #fffdf8; }
-.banner:is(:hover,:focus-visible) { outline: 2px solid #526663; outline-offset: 3px; }
 .page { word-break: keep-all; overflow-wrap: anywhere; }
 .cover { background-size: 175px auto; border-radius: 20px 20px 5px 5px; padding: 8px 18px 24px; }
 .cover a { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; }
@@ -150,7 +136,6 @@
   .identity small { font-size: 12px; }
   .gallery p { margin: 0 10px 14px; font-size: 13px; }
   .cover { background-size: 135px auto; }
-  .banner { background-size: 115px auto; padding-right: 87px; }
   .sign { bottom: 32px; }
 }
 @media(prefers-reduced-motion:no-preference) {

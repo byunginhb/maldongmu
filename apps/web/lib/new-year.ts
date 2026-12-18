@@ -1,6 +1,5 @@
 export const NEW_YEAR_PATH = "/new-year";
 export const NEW_YEAR_TITLE = "2027년을 맞이하며";
-export const NEW_YEAR_SUBTITLE = "나의 새해 운세, 누구에게 물어볼까요?";
 export const TOPICS = ["한 해의 흐름", "연애와 인연", "일과 공부", "재물운", "가족과 친구"] as const;
 export const READERS = [
   {
